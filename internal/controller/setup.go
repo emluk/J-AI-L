@@ -240,7 +240,7 @@ func (a *App) SetupApply(mode string, o SetupOptions) (*provision.Result, error)
 		msg = fmt.Sprintf("Set up the agent sandbox (%s)?\n\nWorker account: %s\nWorkspace: %s\nApproved changes: %s\n\nYou will be asked for administrator authorization.",
 			mode, opts.WorkerUser, opts.WorkspaceRoot, approved)
 	case provision.ModeUninstall:
-		msg = "Remove the Agent Workspace worker service and configuration?\n\nProjects, Docker volumes (including logins) and the worker account are kept"
+		msg = "Remove the J-AI-L worker service and configuration?\n\nProjects, Docker volumes (including logins) and the worker account are kept"
 		if opts.DeleteAccount {
 			msg += "\n⚠ The worker account will be DELETED"
 		}
@@ -251,7 +251,7 @@ func (a *App) SetupApply(mode string, o SetupOptions) (*provision.Result, error)
 	default:
 		return nil, errors.New("invalid setup mode")
 	}
-	if msg != "" && !a.ui.Confirm("Agent Workspace setup", msg) {
+	if msg != "" && !a.ui.Confirm("J-AI-L setup", msg) {
 		return nil, errCancelled
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, 90*time.Minute)

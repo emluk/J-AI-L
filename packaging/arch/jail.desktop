@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Agent Workspace
+Name=J-AI-L
 Comment=AI coding agents in isolated container environments
-Exec=agent-workspace
-Icon=agent-workspace
-StartupWMClass=agent-workspace
+Exec=jail
+Icon=jail
+StartupWMClass=jail
 Categories=Development;IDE;

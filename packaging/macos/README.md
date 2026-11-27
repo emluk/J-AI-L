@@ -5,11 +5,11 @@ Status: implemented, **not yet validated on macOS hardware**.
 App bundle layout:
 
 ```
-Agent Workspace.app/Contents/MacOS/agent-workspace        (universal: arm64 + amd64)
-Agent Workspace.app/Contents/MacOS/aw-provisioner
-Agent Workspace.app/Contents/MacOS/guest/aw-worker-linux-<arch>
-Agent Workspace.app/Contents/MacOS/guest/aw-provisioner-linux-<arch>
-Agent Workspace.app/Contents/MacOS/lima/bin/limactl        (pinned Lima release, license reviewed)
+J-AI-L.app/Contents/MacOS/agent-workspace        (universal: arm64 + amd64)
+J-AI-L.app/Contents/MacOS/aw-provisioner
+J-AI-L.app/Contents/MacOS/guest/aw-worker-linux-<arch>
+J-AI-L.app/Contents/MacOS/guest/aw-provisioner-linux-<arch>
+J-AI-L.app/Contents/MacOS/lima/bin/limactl        (pinned Lima release, license reviewed)
 ```
 
 Build:
@@ -19,7 +19,7 @@ make guest-binaries
 GOARCH=arm64 go build -tags desktop,production -o agent-workspace-arm64 ./cmd/desktop
 GOARCH=amd64 go build -tags desktop,production -o agent-workspace-amd64 ./cmd/desktop
 lipo -create -output agent-workspace agent-workspace-arm64 agent-workspace-amd64
-codesign --options runtime --entitlements entitlements.plist --sign "Developer ID Application: …" "Agent Workspace.app"
+codesign --options runtime --entitlements entitlements.plist --sign "Developer ID Application: …" "J-AI-L.app"
 xcrun notarytool submit agent-workspace.dmg --keychain-profile notary --wait
 ```
 

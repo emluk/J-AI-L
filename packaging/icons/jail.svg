@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
-<title id="title">Agent Workspace — mischievous robot in a cage</title>
+<title id="title">J-AI-L — mischievous robot in a cage</title>
 <defs><clipPath id="rails"><rect x="24" y="24" width="208" height="30" rx="9"/><rect x="24" y="202" width="208" height="30" rx="9"/></clipPath></defs>
 <!-- Cage interior -->
 <rect x="31" y="32" width="194" height="192" rx="17" fill="#182333"/>

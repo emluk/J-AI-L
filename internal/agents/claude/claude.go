@@ -794,7 +794,7 @@ func (s *Session) handleControlRequest(l line) {
 		// Unsupported control requests (e.g. hook callbacks, MCP messages)
 		// are answered with an explicit error instead of being simulated.
 		s.send(map[string]any{"type": "control_response", "response": map[string]any{
-			"subtype": "error", "request_id": l.RequestID, "error": "unsupported by Agent Workspace: " + r.Subtype}})
+			"subtype": "error", "request_id": l.RequestID, "error": "unsupported by J-AI-L: " + r.Subtype}})
 	}
 }
 

@@ -33,7 +33,7 @@ const oscPrefix = "\x1b]7770;open;"
 // never inject other terminal sequences. It fails when there is no terminal
 // (e.g. structured sessions), so callers fall back to printing the URL.
 const helper = `#!/bin/sh
-# Agent Workspace: asks the desktop to offer opening a URL (see BROWSER).
+# J-AI-L: asks the desktop to offer opening a URL (see BROWSER).
 case "$1" in http://*|https://*) ;; *) exit 1 ;; esac
 url=$(printf '%s' "$1" | tr -d '\000-\037\177')
 { printf '\033]7770;open;%s\007' "$url" > /dev/tty; } 2>/dev/null || exit 1

@@ -17,7 +17,7 @@ func (a *App) GetLogs(category string, lines int) ([]string, error) {
 }
 
 func (a *App) ExportDiagnostics() (string, error) {
-	path, err := a.ui.SaveFile("Export diagnostics", "agent-workspace-diagnostics-"+time.Now().Format("20060102-150405")+".zip")
+	path, err := a.ui.SaveFile("Export diagnostics", "jail-diagnostics-"+time.Now().Format("20060102-150405")+".zip")
 	if err != nil || path == "" {
 		return "", err
 	}

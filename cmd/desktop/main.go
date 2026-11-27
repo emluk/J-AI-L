@@ -1,4 +1,4 @@
-// Command desktop is the Agent Workspace desktop application (Wails).
+// Command desktop is the J-AI-L desktop application (Wails).
 //
 // This file is the only part of the desktop that links the webview; all
 // logic lives in internal/controller and is testable without it.
@@ -56,7 +56,7 @@ func main() {
 	app := controller.New(shell, controller.DefaultDataDir(), secrets.Keyring{})
 	host := controller.NewHost(app)
 	err := wails.Run(&options.App{
-		Title:       "Agent Workspace",
+		Title:       "J-AI-L",
 		Width:       1440,
 		Height:      920,
 		MinWidth:    900,
@@ -74,7 +74,7 @@ func main() {
 		Bind:                     []interface{}{app},
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: true, DisableWebViewDrop: true},
-		Linux:                    &linux.Options{ProgramName: "agent-workspace", Icon: appIcon, WebviewGpuPolicy: linux.WebviewGpuPolicyOnDemand},
+		Linux:                    &linux.Options{ProgramName: "jail", Icon: appIcon, WebviewGpuPolicy: linux.WebviewGpuPolicyOnDemand},
 		Windows:                  &windows.Options{WebviewIsTransparent: false},
 	})
 	if err != nil {

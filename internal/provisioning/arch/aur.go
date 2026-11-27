@@ -32,7 +32,7 @@ func BuildAUR(ctx context.Context, sys system.System, name string) (*BuildResult
 		return nil, errors.New("AUR packages must never be built as root; run this as your own user")
 	}
 	if !aurName.MatchString(name) || !contains(AUR, name) {
-		return nil, fmt.Errorf("%s is not an AUR package used by Agent Workspace", name)
+		return nil, fmt.Errorf("%s is not an AUR package used by J-AI-L", name)
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {

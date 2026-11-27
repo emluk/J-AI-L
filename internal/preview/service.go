@@ -194,7 +194,7 @@ func probe(pv *protocol.Preview) {
 		return
 	}
 	c.SetDeadline(time.Now().Add(1500 * time.Millisecond))
-	fmt.Fprintf(c, "HEAD / HTTP/1.0\r\nHost: localhost\r\nUser-Agent: agent-workspace-probe\r\n\r\n")
+	fmt.Fprintf(c, "HEAD / HTTP/1.0\r\nHost: localhost\r\nUser-Agent: jail-probe\r\n\r\n")
 	line, _ := bufio.NewReader(c).ReadString('\n')
 	if strings.HasPrefix(line, "HTTP/") {
 		f := strings.Fields(line)

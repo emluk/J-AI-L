@@ -27,7 +27,7 @@ func (WorkerBinary) Plan(_ context.Context, env *provisioning.Env) (provision.Pl
 	p := workerBinary(env)
 	fi, err := env.Sys.Stat(p)
 	if err != nil {
-		return provision.PlannedStep{Action: provision.ActionManual, Detail: p + " is missing; install the agent-workspace package"}, nil
+		return provision.PlannedStep{Action: provision.ActionManual, Detail: p + " is missing; install the jail package"}, nil
 	}
 	if fi.UID != 0 || fi.Mode.Perm()&0o022 != 0 {
 		return provision.PlannedStep{Action: provision.ActionManual, Detail: p + " must be owned by root and not writable by others"}, nil

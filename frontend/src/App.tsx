@@ -95,7 +95,7 @@ function DemoBanner() {
     <div className="flex items-center gap-2 border-b border-warning/40 bg-warning/10 px-3 py-1.5 text-[12.5px]">
       <AlertIcon className="size-4 shrink-0 text-warning" />
       <span className="min-w-0 flex-1 truncate">
-        Demo mode: fake data and scripted replies, no agent runs and no files change. Install the package and start the Agent Workspace app to use Claude.
+        Demo mode: fake data and scripted replies, no agent runs and no files change. Install the package and start the J-AI-L app to use Claude.
       </span>
     </div>
   );

@@ -52,7 +52,7 @@ export function Sidebar() {
     <div className="flex h-full flex-col bg-muted/30">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
         <div className="flex size-6 items-center justify-center rounded bg-primary text-primary-foreground"><Box className="size-3.5" /></div>
-        <span className="font-semibold">Agent Workspace</span>
+        <span className="font-semibold">J-AI-L</span>
         <div className="flex-1" />
         <Button variant="ghost" size="icon-sm" title="Settings" onClick={() => st.set({ dialog: { kind: "settings" } })}><Settings /></Button>
       </div>

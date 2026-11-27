@@ -1,10 +1,14 @@
-# Maintainer: Agent Workspace contributors
-pkgname=agent-workspace
+# Maintainer: J-AI-L contributors
+pkgname=jail
 pkgver=0.4.0
 pkgrel=1
-pkgdesc="Desktop client for AI coding agents in isolated rootless-Docker sandboxes"
+pkgdesc="J-AI-L: desktop client for AI coding agents in isolated rootless-Docker sandboxes"
 arch=(x86_64 aarch64)
-url="https://example.invalid/agent-workspace"
+url="https://example.invalid/jail"
+# Formerly packaged as agent-workspace; it owned the same files under
+# /usr/lib/agent-workspace, which keep their name so installed sandboxes work.
+conflicts=(agent-workspace)
+replaces=(agent-workspace)
 license=(TBD)
 depends=(webkit2gtk-4.1 gtk3 libsecret polkit systemd docker docker-compose acl)
 optdepends=(
@@ -31,14 +35,14 @@ check() {
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
-  install -Dm755 bin/agent-workspace "$pkgdir/usr/bin/agent-workspace"
+  install -Dm755 bin/jail "$pkgdir/usr/bin/jail"
   # Trusted, root-owned locations used by the provisioner and worker service.
   install -Dm755 bin/aw-worker "$pkgdir/usr/lib/agent-workspace/aw-worker"
   install -Dm755 bin/aw-provisioner "$pkgdir/usr/lib/agent-workspace/aw-provisioner"
   install -Dm644 packaging/arch/org.agentworkspace.provisioner.policy "$pkgdir/usr/share/polkit-1/actions/org.agentworkspace.provisioner.policy"
   for n in 16 24 32 48 64 128 256 512; do
-    install -Dm644 packaging/icons/agent-workspace-$n.png "$pkgdir/usr/share/icons/hicolor/${n}x${n}/apps/agent-workspace.png"
+    install -Dm644 packaging/icons/jail-$n.png "$pkgdir/usr/share/icons/hicolor/${n}x${n}/apps/jail.png"
   done
-  install -Dm644 packaging/icons/agent-workspace.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/agent-workspace.svg"
-  install -Dm644 packaging/arch/agent-workspace.desktop "$pkgdir/usr/share/applications/agent-workspace.desktop"
+  install -Dm644 packaging/icons/jail.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/jail.svg"
+  install -Dm644 packaging/arch/jail.desktop "$pkgdir/usr/share/applications/jail.desktop"
 }
