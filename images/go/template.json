@@ -1,0 +1,9 @@
+{
+  "name": "go",
+  "title": "Go",
+  "description": "General image plus the Go toolchain.",
+  "image": "agentws/go:0.1.0",
+  "dependsOn": "base",
+  "resources": {"cpus": 4, "memoryMb": 8192, "pidsLimit": 4096},
+  "persistentDirs": ["/home/agent/go/pkg/mod", "/home/agent/.cache/go-build"]
+}

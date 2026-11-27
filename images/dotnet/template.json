@@ -1,0 +1,9 @@
+{
+  "name": "dotnet",
+  "title": ".NET",
+  "description": "General image plus the .NET SDK.",
+  "image": "agentws/dotnet:0.1.0",
+  "dependsOn": "base",
+  "resources": {"cpus": 4, "memoryMb": 8192, "pidsLimit": 4096},
+  "persistentDirs": ["/home/agent/.nuget"]
+}

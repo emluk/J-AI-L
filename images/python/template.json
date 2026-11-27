@@ -1,0 +1,10 @@
+{
+  "name": "python",
+  "title": "Python",
+  "description": "General image plus Python 3 and uv.",
+  "image": "agentws/python:0.1.0",
+  "dependsOn": "base",
+  "resources": {"cpus": 4, "memoryMb": 8192, "pidsLimit": 4096},
+  "persistentDirs": ["/home/agent/.cache/uv"],
+  "env": {"UV_LINK_MODE": "copy"}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "node",
+  "title": "Node.js and TypeScript",
+  "description": "General image plus pnpm, TypeScript and tsx.",
+  "image": "agentws/node:0.1.0",
+  "dependsOn": "base",
+  "resources": {"cpus": 4, "memoryMb": 8192, "pidsLimit": 4096},
+  "persistentDirs": ["/home/agent/.local/share/pnpm"],
+  "env": {"PNPM_HOME": "/home/agent/.local/share/pnpm"}
+}

@@ -1,0 +1,8 @@
+{
+  "name": "base",
+  "title": "General-purpose development",
+  "description": "Debian with Git, build tools, Node.js, Docker CLI/Compose and Claude Code.",
+  "image": "agentws/base:0.1.0",
+  "resources": {"cpus": 4, "memoryMb": 8192, "pidsLimit": 4096},
+  "env": {}
+}

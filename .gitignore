@@ -1,0 +1,9 @@
+/bin/
+/dist/
+*.test
+/internal/ui/dist/*
+!/internal/ui/dist/index.html
+/frontend/node_modules/
+
+# Local snapshots and exports
+/*.zip
