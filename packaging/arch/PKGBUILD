@@ -39,5 +39,6 @@ package() {
   for n in 16 24 32 48 64 128 256 512; do
     install -Dm644 packaging/icons/agent-workspace-$n.png "$pkgdir/usr/share/icons/hicolor/${n}x${n}/apps/agent-workspace.png"
   done
+  install -Dm644 packaging/icons/agent-workspace.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/agent-workspace.svg"
   install -Dm644 packaging/arch/agent-workspace.desktop "$pkgdir/usr/share/applications/agent-workspace.desktop"
 }

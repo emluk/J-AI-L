@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+<title id="title">Agent Workspace — mischievous robot in a cage</title>
+<defs><clipPath id="rails"><rect x="24" y="24" width="208" height="30" rx="9"/><rect x="24" y="202" width="208" height="30" rx="9"/></clipPath></defs>
+<!-- Cage interior -->
+<rect x="31" y="32" width="194" height="192" rx="17" fill="#182333"/>
+<!-- Robot antenna and ears -->
+<path d="M128 83V68" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/><circle cx="128" cy="65" r="7" fill="#38d9ff"/>
+<rect x="60" y="107" width="20" height="34" rx="9" fill="#94a3b8"/><rect x="176" y="107" width="20" height="34" rx="9" fill="#94a3b8"/>
+<!-- Prisoner body -->
+<rect x="87" y="151" width="82" height="58" rx="19" fill="#e2e8f0"/><path d="M88 168h80v12H88zm0 25h80v12H88z" fill="#475569"/>
+<!-- Head -->
+<rect x="72" y="80" width="112" height="83" rx="27" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/>
+<rect x="82" y="93" width="92" height="57" rx="19" fill="#101b2b"/>
+<path d="M94 119q9-16 18 0m32 0q9-16 18 0" fill="none" stroke="#43dcff" stroke-width="7" stroke-linecap="round"/>
+<path d="M118 132q10 8 20 0" fill="none" stroke="#43dcff" stroke-width="4" stroke-linecap="round"/>
+<!-- Cage bars -->
+<path d="M39 46v163m178-163v163M72 48v160m112-160v160" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+<path d="M36 52v150m178-150v150M69 52v150m112-150v150" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+<!-- Hands gripping bars -->
+<rect x="59" y="153" width="26" height="28" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><rect x="171" y="153" width="26" height="28" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+<!-- Hazard rails -->
+<rect x="24" y="24" width="208" height="30" rx="9" fill="#334155"/><rect x="24" y="202" width="208" height="30" rx="9" fill="#334155"/>
+<g clip-path="url(#rails)" fill="#fbbf24"><path d="M49 20h29L52 58H23zm58 0h29l-26 38H81zm58 0h29l-26 38h-29zm58 0h29l-26 38h-29z"/><path d="M49 198h29l-26 38H23zm58 0h29l-26 38H81zm58 0h29l-26 38h-29zm58 0h29l-26 38h-29z"/></g>
+<g fill="none" stroke="#64748b" stroke-width="3"><rect x="24" y="24" width="208" height="30" rx="9"/><rect x="24" y="202" width="208" height="30" rx="9"/></g>
+<g fill="#cbd5e1"><circle cx="35" cy="39" r="4"/><circle cx="221" cy="39" r="4"/><circle cx="35" cy="217" r="4"/><circle cx="221" cy="217" r="4"/></g>
+</svg>
