@@ -1,0 +1,107 @@
+# Security model
+
+## Boundaries
+
+1. **Desktop user ↔ worker account.** The agent runs under a separate Unix account with
+   its own rootless Docker daemon. It cannot read the desktop user's home (the provisioner
+   proposes `chmod 700` with explicit approval; post-install validation probes it as the worker), has no SSH agent, no desktop session bus, no host environment.
+2. **Worker ↔ controller.** The controller treats the worker as untrusted: it validates
+   every event, ignores events for workspaces of other environments, never resolves a
+   worker-supplied path on the desktop filesystem, and only writes files to locations
+   the user chose in a native dialog (base names are sanitized, export is flattened).
+3. **Frontend ↔ controller.** Agent Markdown is rendered without raw HTML and sanitized
+   (no images, iframes, SVG, forms, styles; only http/https/mailto links, opened after a
+   native confirmation). Production builds ship a strict CSP (no inline or remote
+   scripts, no remote connections). Monaco and all assets are bundled locally. Bound
+   methods are typed and validated; there is no generic exec. A test enumerates every
+   bound method. Destructive or privilege-changing operations (delete, remove container,
+   stop all, bypass permissions, trust SSH host key, set external editor) require a
+   native dialog that the webview cannot fake.
+
+## What Docker access means
+
+Workspaces with *Allow Docker access* get the worker's rootless Docker socket. That is
+equivalent to the worker account: the agent can start any container, mount anything
+the worker account can read, and change networks, limits and other containers —
+including those of other workspaces on the same worker. Consequences:
+
+- Workspace networks and per-container limits are **not** a security boundary between
+  projects sharing a worker. The UI labels such settings *advisory*.
+- For stronger isolation use separate worker accounts, separate machines or VMs, or disable Docker access for the
+  workspace.
+- Container roles are derived from Docker state. The *agent* role is only ever assigned to the container the worker
+  created by name, never taken from a label an agent can set.
+- The rootless daemon itself confines all of this to the unprivileged worker UID.
+  A rootful daemon would make the agent root-equivalent; the worker refuses rootful
+  daemons unless started with `--allow-rootful-docker` (development only), and the
+  validator fails if the worker account can reach `/var/run/docker.sock`.
+
+## Network policy
+
+Docker-level settings (internal network, loopback-only published ports) are applied
+but can be changed by an agent with Docker access. Tamper-proof enforcement uses host
+nftables rules matched on the worker UID — rootless Docker's user-mode networking runs
+as that UID, so the rules cover every container and the agent cannot alter them:
+
+```bash
+aw-worker netpolicy --uid $(id -u claude) --allow-lan=false > /etc/nftables.d/agent-workspace.nft
+```
+
+A per-hostname allow-list proxy is not implemented yet.
+
+## Previews and exposure
+
+- Containers publish previews on `127.0.0.1`. Sharing beyond this computer is done by worker-side TCP forwarders only
+  after a native confirmation. The confirmation states the scope (local network, VPN, or both), that it follows new
+  connections automatically, who can reach it ("everyone on the network" / "peers your VPN policy allows") and that
+  previews are unauthenticated. Databases and admin services require an extra confirmation.
+- A scope only ever contains private addresses (RFC 1918, CGNAT, unique-local) of up LAN/VPN interfaces. Loopback,
+  container bridges and public addresses are never used, and there is no all-interfaces binding.
+- The controller stores approved exposures and reconciles the worker against them on every reconnect, withdrawing
+  any exposure it did not approve. The worker is not trusted to enforce this policy itself.
+- Diagnostics verify from the host that a loopback-only preview does not answer on any LAN or VPN address.
+- An agent with Docker access can still publish ports itself; this is why exposure controls are advisory without
+  host firewall rules (`aw-worker netpolicy`).
+
+## Remote Control
+
+The Remote Control session link grants access to the sandboxed session. It is held only in worker memory, fetched
+on explicit request, and never written to events, logs or the database. Failure details are redacted.
+
+Remote Control runs inside the conversation's own Claude Code process, so the phone and the desktop send input to one
+agent that orders it; permission prompts can be answered in either place, and the first answer wins. It is not
+available in bypass mode (Claude Code refuses it). With older Claude Code versions the fallback terminal mode stops and
+blocks the structured session while it runs, so inputs cannot race.
+
+## Provisioning and the launch gate
+
+- `aw-provisioner` is the only privileged component. It runs through pkexec (polkit action
+  `org.agentworkspace.provisioner`) or UAC, never as a persistent privileged service, and exposes no generic command
+  bridge. Programs are resolved from a fixed trusted `PATH`, binaries must come from root-owned locations, and AUR
+  packages are built as the user and installed only when the digest matches the one the user approved.
+- Agent output cannot start provisioning. The wizard's actions are bound methods confirmed in native dialogs.
+- A failed critical security check blocks starting agents and Remote Control until it is repaired
+  (`AW_DEV_ALLOW_UNSAFE=1` exists for development only).
+
+## Credentials
+
+- Claude credentials live in the auth volume, readable by the agent (necessarily).
+  Treat them, and any API key you store, as exposed to the agent; prefer scoped keys.
+- SSH passwords/passphrases for remote workers are stored in the system keyring. The
+  SSH client never requests agent forwarding, X11 or a PTY, and pins host keys in an
+  app-managed `known_hosts` after you confirm the fingerprint.
+- Logs and diagnostic exports are redacted (key/token/password fields, `sk-ant-…`,
+  GitHub tokens, AWS keys, bearer tokens, private keys). Diagnostics are only exported
+  on request and contain no prompts or environment variables.
+
+## Filesystem
+
+All worker file operations go through `os.Root` (traversal- and symlink-escape-safe)
+after lexical validation (`pkg/pathsafe`). Writes refuse to follow symlinks. Deleting
+the workspace root is impossible through the API. Imports from the desktop skip
+symbolic links so nothing outside the chosen directory is read.
+
+## Out of scope
+
+Kernel/container-runtime escapes, strong multi-tenant isolation on a shared daemon,
+and protection against a malicious worker *host* administrator.
