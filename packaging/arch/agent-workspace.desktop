@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Agent Workspace
+Comment=AI coding agents in isolated container environments
+Exec=agent-workspace
+Icon=agent-workspace
+StartupWMClass=agent-workspace
+Categories=Development;IDE;

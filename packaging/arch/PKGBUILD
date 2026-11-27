@@ -1,0 +1,43 @@
+# Maintainer: Agent Workspace contributors
+pkgname=agent-workspace
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Desktop client for AI coding agents in isolated rootless-Docker sandboxes"
+arch=(x86_64 aarch64)
+url="https://example.invalid/agent-workspace"
+license=(TBD)
+depends=(webkit2gtk-4.1 gtk3 libsecret polkit systemd docker docker-compose acl)
+optdepends=(
+  'docker-rootless-extras: rootless Docker for the worker account (AUR; the setup wizard can build it as your user)'
+  'rootlesskit: rootless Docker networking'
+  'slirp4netns: rootless Docker networking'
+  'nftables: host-level network policy for the worker account'
+)
+makedepends=(go nodejs npm)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=(SKIP)
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  export CGO_CPPFLAGS="$CPPFLAGS" CGO_CFLAGS="$CFLAGS" CGO_CXXFLAGS="$CXXFLAGS" CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS="-buildmode=pie -mod=readonly -modcacherw"
+  make worker provisioner desktop VERSION=$pkgver
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  go test ./...
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -Dm755 bin/agent-workspace "$pkgdir/usr/bin/agent-workspace"
+  # Trusted, root-owned locations used by the provisioner and worker service.
+  install -Dm755 bin/aw-worker "$pkgdir/usr/lib/agent-workspace/aw-worker"
+  install -Dm755 bin/aw-provisioner "$pkgdir/usr/lib/agent-workspace/aw-provisioner"
+  install -Dm644 packaging/arch/org.agentworkspace.provisioner.policy "$pkgdir/usr/share/polkit-1/actions/org.agentworkspace.provisioner.policy"
+  for n in 16 24 32 48 64 128 256 512; do
+    install -Dm644 packaging/icons/agent-workspace-$n.png "$pkgdir/usr/share/icons/hicolor/${n}x${n}/apps/agent-workspace.png"
+  done
+  install -Dm644 packaging/arch/agent-workspace.desktop "$pkgdir/usr/share/applications/agent-workspace.desktop"
+}
