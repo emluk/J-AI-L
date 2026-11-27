@@ -1,4 +1,4 @@
-# Agent Workspace general-purpose development image.
+# J-AI-L general-purpose development image.
 # Tool versions are pinned via build args for reproducible builds.
 FROM debian:bookworm-slim
 

@@ -1,4 +1,4 @@
-// Command aw-worker is the restricted Agent Workspace worker.
+// Command aw-worker is the restricted J-AI-L worker.
 //
 //	aw-worker serve        run the worker daemon on a Unix socket (user service)
 //	aw-worker stdio        serve one connection on stdin/stdout

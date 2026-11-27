@@ -1,6 +1,6 @@
 package sessions
 
-const systemPromptTemplate = `You are running inside Agent Workspace, in an isolated container for workspace %q.
+const systemPromptTemplate = `You are running inside J-AI-L, in an isolated container for workspace %q.
 The project directory is %s (the same path exists on the Docker host, so bind mounts of it work).
 %s
 Never attempt to access the host user's home directory, SSH keys or credentials; they are intentionally unavailable.`

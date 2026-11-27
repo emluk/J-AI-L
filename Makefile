@@ -24,14 +24,14 @@ frontend:
 
 ## Desktop app (Linux: requires webkit2gtk-4.1 and gtk3).
 desktop: frontend
-	go build $(GOFLAGS_R) -tags $(WAILS_TAGS) -ldflags '-s -w' -o bin/agent-workspace ./cmd/desktop
+	go build $(GOFLAGS_R) -tags $(WAILS_TAGS) -ldflags '-s -w' -o bin/jail ./cmd/desktop
 
 ## Installable Arch package in dist/arch (install with `sudo pacman -U`).
 arch-package:
 	mkdir -p dist/arch
 	tar --exclude-vcs --exclude=./bin --exclude=./dist --exclude=./frontend/node_modules \
-		--exclude='./internal/ui/dist/assets' --transform 's,^\.,agent-workspace-$(VERSION),' \
-		-czf dist/arch/agent-workspace-$(VERSION).tar.gz .
+		--exclude='./internal/ui/dist/assets' --transform 's,^\.,jail-$(VERSION),' \
+		-czf dist/arch/jail-$(VERSION).tar.gz .
 	cp packaging/arch/PKGBUILD dist/arch/
 	cd dist/arch && makepkg -f --cleanbuild
 	@echo; echo "Install with: sudo pacman -U $$(ls dist/arch/*.pkg.tar.zst)"

@@ -114,7 +114,7 @@ func (l *Logs) ExportDiagnostics(w io.Writer, extra map[string]string) error {
 		io.WriteString(fw, redact.String(content))
 	}
 	fw, _ := zw.Create("README.txt")
-	fmt.Fprintf(fw, "Agent Workspace diagnostics exported %s.\nCredentials are redacted; prompts and environment variables are not included.\n", time.Now().Format(time.RFC3339))
+	fmt.Fprintf(fw, "J-AI-L diagnostics exported %s.\nCredentials are redacted; prompts and environment variables are not included.\n", time.Now().Format(time.RFC3339))
 	return zw.Close()
 }
 

@@ -4,9 +4,9 @@
 <!-- Lets the setup wizard run only the trusted provisioner through pkexec,
      always requiring administrator authentication. -->
 <policyconfig>
-  <vendor>Agent Workspace</vendor>
+  <vendor>J-AI-L</vendor>
   <action id="org.agentworkspace.provisioner">
-    <description>Set up or repair the Agent Workspace sandbox</description>
+    <description>Set up or repair the J-AI-L sandbox</description>
     <message>Authentication is required to set up the isolated agent sandbox</message>
     <defaults>
       <allow_any>auth_admin</allow_any>

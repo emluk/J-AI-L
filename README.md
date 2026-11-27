@@ -1,7 +1,11 @@
-# Agent Workspace
+# J-AI-L
 
 A desktop client for AI coding agents (Claude Code first) running in isolated, rootless-Docker
 sandboxes, with development previews you can open on your phone and Claude Remote Control.
+
+The package and command are `jail`. Internal names keep the original `agent-workspace` / `aw-`
+prefix (data folder, `/usr/lib/agent-workspace`, the `aw-worker` service, Docker volumes and
+labels, the Go module), so existing sandboxes, logins and conversations carry over unchanged.
 
 ```
 desktop user                               dedicated worker account (unprivileged)
@@ -20,7 +24,7 @@ Binaries (`cmd/`):
 
 | Binary | Role |
 |---|---|
-| `agent-workspace` (`cmd/desktop`) | Wails GUI + trusted controller |
+| `jail` (`cmd/desktop`) | Wails GUI + trusted controller |
 | `aw-worker` (`cmd/worker`) | restricted worker, independently deployable (also `call`, `netpolicy`, `template build`) |
 | `aw-provisioner` (`cmd/provisioner`) | installation and adoption; never reachable by agents |
 
@@ -33,7 +37,7 @@ Requirements: Go ≥ 1.25, Node ≥ 22; for the desktop on Linux `webkit2gtk-4.1
 
 ```bash
 make worker provisioner     # static binaries in bin/
-make desktop                # frontend (into internal/ui/dist) + bin/agent-workspace
+make desktop                # frontend (into internal/ui/dist) + bin/jail
 make test                   # go vet + go test + TypeScript + vitest
 make test-integration AW_IT_ALLOW_ROOTFUL=1   # real Docker lifecycle test
 make dev-ui                 # UI in a browser against a development mock
@@ -41,7 +45,7 @@ make dev-ui                 # UI in a browser against a development mock
 
 ## Install on Arch Linux
 
-Build and install the package from `packaging/arch/PKGBUILD`, start **Agent Workspace**, and follow the
+Build and install the package from `packaging/arch/PKGBUILD`, start **J-AI-L**, and follow the
 wizard. It offers:
 
 - **Automatic setup**: creates the `claude` account, its rootless Docker daemon, `/srv/ai-workspace` with

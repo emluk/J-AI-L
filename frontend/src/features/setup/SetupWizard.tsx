@@ -103,7 +103,7 @@ export function SetupWizard({ initialMode }: { initialMode?: Mode }) {
   const unavailable = info && !info.available;
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && close()}>
-      <DialogContent title={stage === "choose" ? "Set up Agent Workspace" : `Setup — ${mode}`} description="Agents run in an isolated sandbox under a dedicated account; nothing changes without your approval." wide>
+      <DialogContent title={stage === "choose" ? "Set up J-AI-L" : `Setup — ${mode}`} description="Agents run in an isolated sandbox under a dedicated account; nothing changes without your approval." wide>
         {stage === "choose" && (
           <div className="space-y-4">
             {unavailable && <div className="flex gap-2 rounded-md border border-warning/50 bg-warning/5 p-3 text-[12.5px]"><AlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />{info!.reason}</div>}

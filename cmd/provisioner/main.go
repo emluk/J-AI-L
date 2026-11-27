@@ -1,5 +1,5 @@
 // Command aw-provisioner installs, adopts, validates, repairs and uninstalls
-// the Agent Workspace sandbox. It is a trusted installation component: it is
+// the J-AI-L sandbox. It is a trusted installation component: it is
 // started by the setup wizard through OS-native authorization (pkexec/sudo,
 // UAC) or used headless, and is never reachable by agents.
 //
