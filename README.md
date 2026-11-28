@@ -7,6 +7,8 @@
 A desktop client for AI coding agents (Claude Code first) running in isolated, rootless-Docker
 sandboxes, with development previews you can open on your phone and Claude Remote Control.
 
+**Usage instructions and feature overview: <https://software.emluk.de/J-AI-L/docs>**
+
 The package and command are `jail`. Internal names keep the original `agent-workspace` / `aw-`
 prefix (data folder, `/usr/lib/agent-workspace`, the `aw-worker` service, Docker volumes and
 labels, the Go module), so existing sandboxes, logins and conversations carry over unchanged.
@@ -53,8 +55,11 @@ Binaries (`cmd/`):
 
 ## Documentation
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md) and
-[docs/PROVISIONING.md](docs/PROVISIONING.md).
+For usage instructions and a full feature overview, see the documentation at
+**<https://software.emluk.de/J-AI-L/docs>**.
+
+The technical documentation for developers is in this repository: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/SECURITY.md](docs/SECURITY.md) and [docs/PROVISIONING.md](docs/PROVISIONING.md).
 
 ## Build
 
