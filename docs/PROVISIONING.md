@@ -29,7 +29,7 @@ flags.
 | `packages` | install missing official Arch packages |
 | `aur:docker-rootless-extras` | install the AUR package the user built (`aur-build`), matching the approved SHA-256 |
 | `home-permissions` | `chmod 700` the desktop user's home |
-| `worker-groups` | remove the worker account from `wheel`/`sudo`/`docker` |
+| `worker-groups` | remove the worker account from `wheel`, `sudo`, `docker`, `root` or `adm` |
 | `workspace-acl` | add ACL entries (non-recursive) or remove other-user access on the workspace root |
 
 ## Arch Linux steps
@@ -44,6 +44,11 @@ membership, so no re-login) → `worker-service` (user unit of the worker accoun
 The system Docker daemon, other users' daemons and existing projects are never changed.
 
 ## Windows and macOS
+
+> **Status: incomplete.** The steps below are implemented and unit-tested, but setup cannot run end to end yet:
+> the engine requires root, and there is no UAC or macOS elevation; the guest image URL and SHA-256 are not
+> supplied by the wizard (there is no release manifest yet), so the WSL distribution and Lima VM steps stay
+> `manual`; on Windows, programs are looked up in the Linux trusted `PATH`, so `wsl.exe` is not found.
 
 Both create a dedicated Linux guest with host integration disabled: no drive mounts or interop on WSL; on macOS
 no mounts, no agent forwarding and no automatic port forwards. They then copy the Linux worker and provisioner into

@@ -14,8 +14,10 @@
    native confirmation). Production builds ship a strict CSP (no inline or remote
    scripts, no remote connections). Monaco and all assets are bundled locally. Bound
    methods are typed and validated; there is no generic exec. A test enumerates every
-   bound method. Destructive or privilege-changing operations (delete, remove container,
-   stop all, bypass permissions, trust SSH host key, set external editor) require a
+   bound method. Destructive, privilege-changing or outward-facing operations (for example
+   deleting files, workspaces or conversations, removing containers, stop all, bypass
+   permissions, trusting an SSH host key, setting the external editor, opening links,
+   sharing previews, forwarding ports, Remote Control, signing and pushing) require a
    native dialog that the webview cannot fake.
 
 ## What Docker access means
@@ -44,8 +46,12 @@ nftables rules matched on the worker UID — rootless Docker's user-mode network
 as that UID, so the rules cover every container and the agent cannot alter them:
 
 ```bash
-aw-worker netpolicy --uid $(id -u claude) --allow-lan=false > /etc/nftables.d/agent-workspace.nft
+sudo sh -c '/usr/lib/agent-workspace/aw-worker netpolicy --uid "$(id -u claude)" --allow-lan=false \
+  > /etc/nftables.d/agent-workspace.nft'
 ```
+
+Include the generated file from `/etc/nftables.conf` and reload nftables. Other flags: `--allow-internet`
+(default `true`) and `--allow` (comma-separated IPs/CIDRs that are always allowed). LAN access is denied by default.
 
 A per-hostname allow-list proxy is not implemented yet.
 
@@ -54,7 +60,7 @@ A per-hostname allow-list proxy is not implemented yet.
 - Containers publish previews on `127.0.0.1`. Sharing beyond this computer is done by worker-side TCP forwarders only
   after a native confirmation. The confirmation states the scope (local network, VPN, or both), that it follows new
   connections automatically, who can reach it ("everyone on the network" / "peers your VPN policy allows") and that
-  previews are unauthenticated. Databases and admin services require an extra confirmation.
+  previews are unauthenticated. For databases and admin services the confirmation adds an explicit warning.
 - A scope only ever contains private addresses (RFC 1918, CGNAT, unique-local) of up LAN/VPN interfaces. Loopback,
   container bridges and public addresses are never used, and there is no all-interfaces binding.
 - The controller stores approved exposures and reconciles the worker against them on every reconnect, withdrawing
@@ -76,8 +82,9 @@ blocks the structured session while it runs, so inputs cannot race.
 ## Provisioning and the launch gate
 
 - `aw-provisioner` is the only privileged component. It runs through pkexec (polkit action
-  `org.agentworkspace.provisioner`) or UAC, never as a persistent privileged service, and exposes no generic command
-  bridge. Programs are resolved from a fixed trusted `PATH`, binaries must come from root-owned locations, and AUR
+  `org.agentworkspace.provisioner`), never as a persistent privileged service, and exposes no generic command
+  bridge. (Elevation on Windows and macOS is not implemented yet.) Programs are resolved from a fixed trusted `PATH`;
+  the provisioner and the installed worker binary must be root-owned and not writable by group or others; AUR
   packages are built as the user and installed only when the digest matches the one the user approved.
 - Agent output cannot start provisioning. The wizard's actions are bound methods confirmed in native dialogs.
 - A failed critical security check blocks starting agents and Remote Control until it is repaired
@@ -97,7 +104,9 @@ blocks the structured session while it runs, so inputs cannot race.
 ## Filesystem
 
 All worker file operations go through `os.Root` (traversal- and symlink-escape-safe)
-after lexical validation (`pkg/pathsafe`). Writes refuse to follow symlinks. Deleting
+after lexical validation (`pkg/pathsafe`). Writes refuse to follow symlinks. The one
+exception is Compose: the Compose file is resolved with symlinks evaluated, checked to
+lie inside the project, and passed to `docker compose` by absolute path. Deleting
 the workspace root is impossible through the API. Imports from the desktop skip
 symbolic links so nothing outside the chosen directory is read.
 

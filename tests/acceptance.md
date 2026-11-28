@@ -1,4 +1,4 @@
-# Acceptance checklist (spec §18, §22.7)
+# Acceptance checklist
 
 Automated tests live next to the code (`go test ./...`, `cd frontend && npx vitest run`) and the
 Docker integration test runs with `make test-integration`. The checks below need real platforms.
