@@ -162,6 +162,9 @@ export interface FilePreview { path: string; kind: "text" | "image" | "binary"; 
 export interface GitFile { path: string; index: string; worktree: string }
 export interface GitStatus { isRepo: boolean; branch: string; upstream?: string; ahead: number; behind: number; staged: GitFile[]; modified: GitFile[]; untracked: GitFile[] }
 export interface GitCommit { hash: string; author: string; date: string; subject: string }
+export interface SigningCommit extends GitCommit { signed: boolean; verified: boolean; pushed: boolean; merge: boolean }
+/** Newest first-parent commits of the workspace branch; the newest `max` can be signed. */
+export interface SigningPlan { branch: string; tip: string; commits: SigningCommit[]; default: number; max: number }
 export interface GitDiff { diff: string; original: string; modified: string }
 
 export interface ContainerInfo {

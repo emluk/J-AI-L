@@ -189,6 +189,7 @@ func TestBoundSurface(t *testing.T) {
 		RebuildWorkspace ReconnectEnvironment RemoveEnvironment RenamePath RenameSession RespondPermission ResumeSession SaveTemplate
 		SendPrompt SetAPIKey SetPermissionMode SetSessionModel SetSessionEffort StartWorkspace StopAllServices StopForward StopSession StopWorkspace
 		SyncWorkspace TerminalInput TerminalResize TrustHostKey UpdateSettings UpdateWorkspace UploadDrop UploadFiles ValidateEnvironment
+		PrepareSigning SignCommits GetPushTarget SetPushTarget PushBranch SetGitIdentity
 		WriteTextFile ListPreviews ListNetworkInterfaces CheckPreviewPort DiagnosePreview ExposePreview OpenPreview
 		StartRemoteControl StopRemoteControl RemoteControlStatus RemoteControlLink ListTerminals AttachTerminal
 		AddMacVMEnvironment SetupInfo SetupPlan SetupApply SetupBuildAUR`) {

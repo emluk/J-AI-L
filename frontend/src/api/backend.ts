@@ -92,6 +92,12 @@ export interface Backend {
   GitStage(wsId: string, paths: string[], unstage: boolean): Promise<void>;
   GitCommit(wsId: string, message: string): Promise<void>;
   GitCreateBranch(wsId: string, name: string, checkout: boolean): Promise<void>;
+  PrepareSigning(wsId: string): Promise<T.SigningPlan>;
+  SignCommits(wsId: string, tip: string, count: number): Promise<number>;
+  GetPushTarget(wsId: string): Promise<string>;
+  SetPushTarget(wsId: string, remote: string): Promise<void>;
+  PushBranch(wsId: string): Promise<number>;
+  SetGitIdentity(wsId: string, name: string, email: string): Promise<void>;
   // containers
   ListContainers(wsId: string): Promise<T.ContainerInfo[]>;
   ContainerAction(wsId: string, containerId: string, action: string): Promise<void>;

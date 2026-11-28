@@ -4,6 +4,8 @@
 import type { Backend, EventBus } from "./backend";
 import type * as T from "./types";
 
+let pushTarget = "";
+
 export function createMock(): { backend: Backend; bus: EventBus } {
   const listeners = new Map<string, Set<(...a: any[]) => void>>();
   const emit = (name: string, data: any) => listeners.get(name)?.forEach((cb) => cb(data));
@@ -223,6 +225,19 @@ export function createMock(): { backend: Backend; bus: EventBus } {
     GitLog: async () => [{ hash: "3f9a2c1e", author: "Dev", date: now(), subject: "Add invoices endpoint" }, { hash: "a17bb02d", author: "Dev", date: now(), subject: "Initial commit" }],
     GitDiff: async (_w, p) => ({ diff: "", original: (files[p] ?? "").replace("logger.info", "console.log"), modified: (files[p] ?? "").replace("console.log", "logger.info") }),
     GitStage: ok, GitCommit: ok, GitCreateBranch: ok,
+    PrepareSigning: async () => {
+      const c = (hash: string, subject: string, extra: Partial<T.SigningCommit> = {}): T.SigningCommit =>
+        ({ hash: hash.repeat(40 / hash.length), subject, author: "Claude <claude@example.com>", date: new Date().toISOString(), signed: false, verified: false, pushed: false, merge: false, ...extra });
+      return { branch: "main", tip: "c".repeat(40), default: 2, max: 3, commits: [
+        c("c", "Add invoice PDF export"), c("b", "Add invoices migration"), c("a", "Set up PostgreSQL container", { signed: true, verified: true }),
+        c("9", "Initial commit", { signed: true, verified: true, pushed: true }),
+      ] };
+    },
+    SignCommits: async (_ws: string, _tip: string, n: number) => n,
+    GetPushTarget: async () => pushTarget,
+    SetPushTarget: async (_ws: string, r: string) => { pushTarget = r; },
+    PushBranch: async () => 2,
+    SetGitIdentity: ok,
     ListContainers: async () => containers,
     ContainerAction: ok, StopAllServices: ok,
     ContainerLogs: async () => "2026-11-27T10:00:00Z database system is ready to accept connections\n",
