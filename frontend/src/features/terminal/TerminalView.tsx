@@ -6,6 +6,7 @@ import { api, b64ToBytes, events } from "../../api/backend";
 import { useStore } from "../../stores/app";
 import { cn, copyText, readClipboard } from "../../lib/utils";
 import { Button } from "../../components/ui";
+import { useTheme } from "../settings/theme";
 
 interface TermData { termId: string; offset: number; data?: string; exited: boolean; code: number; openUrl?: string }
 
@@ -13,7 +14,7 @@ export function TerminalView({ termId, active }: { termId: string; active: boole
   const host = useRef<HTMLDivElement>(null);
   const term = useRef<XTerm>(undefined);
   const fit = useRef<FitAddon>(undefined);
-  const theme = useStore((s) => s.theme);
+  const theme = useTheme();
   const st = useStore();
   // A page a program in the sandbox asked to open (e.g. Claude's login page).
   const [openUrl, setOpenUrl] = useState<string>();
@@ -88,7 +89,7 @@ export function TerminalView({ termId, active }: { termId: string; active: boole
 
   useEffect(() => {
     if (!term.current) return;
-    term.current.options.theme = theme === "dark" ? { background: "#16171b", foreground: "#e4e4e7", selectionBackground: "#3b4a7a" } : { background: "#ffffff", foreground: "#1f2328", cursor: "#1f2328", selectionBackground: "#c8d6ff" };
+    term.current.options.theme = theme.terminal;
   }, [theme]);
   useEffect(() => { if (active) { setTimeout(() => { try { fit.current?.fit(); } catch { /* */ } term.current?.focus(); }, 0); } }, [active]);
 
