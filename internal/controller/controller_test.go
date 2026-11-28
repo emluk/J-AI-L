@@ -26,6 +26,7 @@ type fakeUI struct {
 	confirm  bool
 	asked    []string
 	saveFile string
+	openDir  string
 }
 
 func (u *fakeUI) Emit(name string, data any) {
@@ -33,7 +34,7 @@ func (u *fakeUI) Emit(name string, data any) {
 	defer u.mu.Unlock()
 	u.events = append(u.events, name)
 }
-func (u *fakeUI) OpenDirectory(string) (string, error)    { return "", nil }
+func (u *fakeUI) OpenDirectory(string) (string, error)    { return u.openDir, nil }
 func (u *fakeUI) OpenFiles(string) ([]string, error)      { return nil, nil }
 func (u *fakeUI) SaveFile(string, string) (string, error) { return u.saveFile, nil }
 func (u *fakeUI) OpenURL(string)                          {}
@@ -188,7 +189,7 @@ func TestBoundSurface(t *testing.T) {
 		ListTemplates ListWorkspaces Login Logout Mkdir OpenExternalURL OpenInEditor OpenTerminal PickAttachments PullImage ReadFile
 		RebuildWorkspace ReconnectEnvironment RemoveEnvironment RenamePath RenameSession RespondPermission ResumeSession SaveTemplate
 		SendPrompt SetAPIKey SetPermissionMode SetSessionModel SetSessionEffort StartWorkspace StopAllServices StopForward StopSession StopWorkspace
-		SyncWorkspace TerminalInput TerminalResize TrustHostKey UpdateSettings UpdateWorkspace UploadDrop UploadFiles ValidateEnvironment
+		SyncWorkspace TerminalInput TerminalResize TrustHostKey UpdateSettings UpdateWorkspace UploadDrop UploadFiles UploadFolder ValidateEnvironment
 		WriteTextFile ListPreviews ListNetworkInterfaces CheckPreviewPort DiagnosePreview ExposePreview OpenPreview
 		StartRemoteControl StopRemoteControl RemoteControlStatus RemoteControlLink ListTerminals AttachTerminal
 		AddMacVMEnvironment SetupInfo SetupPlan SetupApply SetupBuildAUR`) {
@@ -243,5 +244,43 @@ func TestExternalURL(t *testing.T) {
 		if _, err := externalURL(bad); err == nil {
 			t.Errorf("accepted %q", bad)
 		}
+	}
+}
+
+func TestUploadFolder(t *testing.T) {
+	app, ui, _ := setup(t)
+	ws, err := app.CreateWorkspace(WorkspaceRequest{Name: "Upload", EnvironmentID: "env-local", Template: "base"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Cancelling the dialog uploads nothing.
+	if n, err := app.UploadFolder(ws.ID, ""); n != 0 || err != nil {
+		t.Fatalf("cancelled dialog: %d %v", n, err)
+	}
+	src := filepath.Join(t.TempDir(), "data")
+	for p, c := range map[string]string{"a.txt": "A", "sub/b.txt": "B", "node_modules/skip.js": "x"} {
+		os.MkdirAll(filepath.Dir(filepath.Join(src, p)), 0o755)
+		if err := os.WriteFile(filepath.Join(src, p), []byte(c), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	os.Symlink("/etc/passwd", filepath.Join(src, "link"))
+	ui.openDir = src
+	n, err := app.UploadFolder(ws.ID, "in")
+	if err != nil || n != 2 {
+		t.Fatalf("upload: %d %v", n, err)
+	}
+	for p, want := range map[string]string{"in/data/a.txt": "A", "in/data/sub/b.txt": "B"} {
+		if fp, err := app.ReadFile(ws.ID, p); err != nil || fp.Text != want {
+			t.Errorf("%s: %v %+v", p, err, fp)
+		}
+	}
+	for _, p := range []string{"in/data/node_modules/skip.js", "in/data/link"} {
+		if _, err := app.ReadFile(ws.ID, p); err == nil {
+			t.Errorf("%s should not have been uploaded", p)
+		}
+	}
+	if _, err := app.UploadFolder(ws.ID, "../outside"); err == nil {
+		t.Error("destination outside the project accepted")
 	}
 }

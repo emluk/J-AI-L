@@ -215,7 +215,7 @@ export function createMock(): { backend: Backend; bus: EventBus } {
     ReadFile: async (_w, p) => ({ path: p, kind: "text", mediaType: p.endsWith(".md") ? "text/markdown" : "text/plain", text: files[p] ?? "", size: (files[p] ?? "").length, truncated: false }),
     WriteTextFile: async (_w, p, c) => { files[p] = c; },
     Mkdir: ok, RenamePath: ok, DeletePath: async (_w, p) => { delete files[p]; },
-    UploadFiles: async () => 0, UploadDrop: async () => 0, DownloadFile: async () => "", ExportArtifacts: async () => 0,
+    UploadFiles: async () => 0, UploadFolder: async () => 0, UploadDrop: async () => 0, DownloadFile: async () => "", ExportArtifacts: async () => 0,
     ListArtifacts: async () => [{ workspaceId: ws.id, sessionId: "s-demo1", path: "migrations/001_invoices.sql", kind: "created", createdAt: now() }, { workspaceId: ws.id, sessionId: "s-demo1", path: "src/server.ts", kind: "modified", createdAt: now() }],
     OpenInEditor: ok,
     OpenExternalURL: async (u) => { window.open(u, "_blank", "noopener"); },

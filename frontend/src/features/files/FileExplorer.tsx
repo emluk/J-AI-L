@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, Copy, Download, ExternalLink, File, Folder, FolderOpen, FolderPlus, Pencil, RefreshCw, Save, Trash, Upload, X, Eye, Code } from "lucide-react";
+import { ChevronDown, ChevronRight, Copy, Download, ExternalLink, File, Folder, FolderOpen, FolderPlus, FolderUp, Pencil, RefreshCw, Save, Trash, Upload, X, Eye, Code } from "lucide-react";
 import { api, b64ToBytes } from "../../api/backend";
 import { activeWorkspace, useStore } from "../../stores/app";
 import type { FileEntry, FilePreview } from "../../api/types";
@@ -117,11 +117,18 @@ export function FileExplorer() {
   useEffect(() => { void load(); }, [load, st.fileVersion]);
 
   if (!ws) return <Empty title="No workspace" />;
+  const upload = async (fn: (wsId: string, destDir: string) => Promise<number>) => {
+    try {
+      const n = await fn(ws.id, "");
+      if (n) { st.toast("success", `Uploaded ${n} file${n === 1 ? "" : "s"}`); st.set({ fileVersion: st.fileVersion + 1 }); }
+    } catch (e) { st.fail("Upload failed", e); }
+  };
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-8 shrink-0 items-center gap-0.5 border-b px-2">
         <span className="flex-1 truncate text-[11px] text-muted-foreground" title={ws.projectDir}>{ws.projectDir || "project"}</span>
-        <Button variant="ghost" size="icon-sm" title="Upload files…" onClick={async () => { try { const n = await api.UploadFiles(ws.id, ""); if (n) { st.toast("success", `Uploaded ${n} file(s)`); st.set({ fileVersion: st.fileVersion + 1 }); } } catch (e) { st.fail("Upload failed", e); } }}><Upload /></Button>
+        <Button variant="ghost" size="icon-sm" title="Upload files…" onClick={() => upload(api.UploadFiles)}><Upload /></Button>
+        <Button variant="ghost" size="icon-sm" title="Upload folder…" onClick={() => upload(api.UploadFolder)}><FolderUp /></Button>
         <Button variant="ghost" size="icon-sm" title="New folder" onClick={() => setNewDir("")}><FolderPlus /></Button>
         <Button variant="ghost" size="icon-sm" title="Refresh" onClick={() => st.set({ fileVersion: st.fileVersion + 1 })}><RefreshCw /></Button>
       </div>
