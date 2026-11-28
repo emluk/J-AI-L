@@ -101,6 +101,28 @@ after lexical validation (`pkg/pathsafe`). Writes refuse to follow symlinks. Del
 the workspace root is impossible through the API. Imports from the desktop skip
 symbolic links so nothing outside the chosen directory is read.
 
+## Signing and pushing commits
+
+Agents commit unsigned inside the sandbox. Signing and pushing are two separate actions
+in the Git panel, each confirmed in a native dialog, and both run on the desktop as you,
+with your own Git configuration, signing key, pinentry and credentials.
+
+- Git is never run as the desktop user inside a project directory: the agent controls
+  `.git/config`, hooks and `.gitattributes` there, so that would run agent-chosen programs
+  outside the sandbox (Git's own "dubious ownership" check refuses it too).
+- Instead the worker exports the branch as a git bundle (object data only) into a private
+  temporary bare repository under the data directory, which is deleted afterwards. Hooks
+  are disabled there and received objects are fsck-checked.
+- Signing re-creates the newest commits with `git commit-tree -S` (no checkout, so no
+  filters run). Authors, messages and content are unchanged; you become the committer.
+  The worker only moves the branch if it still points at the reviewed commit and the
+  signed tip has the identical tree. Commits reachable from remote-tracking refs (including
+  `jail/<branch>`, recorded after each push) are never rewritten.
+- Pushing asks the remote which commits it has, shows how many are unsigned, and pushes
+  without force. The push target is stored on the desktop and must be `https://`, `ssh://`
+  or `user@host:path` without embedded credentials; the workspace's own remotes are
+  ignored. A remote that has moved on is reported, not overwritten.
+
 ## Out of scope
 
 Kernel/container-runtime escapes, strong multi-tenant isolation on a shared daemon,
