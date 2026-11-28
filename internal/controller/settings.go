@@ -4,14 +4,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 )
 
 type Settings struct {
-	Theme          string   `json:"theme"` // system | light | dark
+	Theme          string   `json:"theme"` // "system" or one of Themes
 	RetentionDays  int      `json:"retentionDays"`
 	ExternalEditor []string `json:"externalEditor"`
 	DefaultModel   string   `json:"defaultModel"`
 }
+
+// Themes are the theme ids the UI offers (frontend/src/features/settings/theme.ts).
+var Themes = []string{"light", "dark", "paper", "glacier", "midnight", "forest", "ember", "violet", "contrast",
+	"github-light", "github-dark", "darcula", "monokai", "dracula", "one-dark", "nord"}
 
 func (a *App) settings() Settings {
 	s := Settings{Theme: "system", RetentionDays: 90}
@@ -24,9 +29,7 @@ func (a *App) settings() Settings {
 func (a *App) GetSettings() Settings { return a.settings() }
 
 func (a *App) UpdateSettings(s Settings) error {
-	switch s.Theme {
-	case "system", "light", "dark":
-	default:
+	if s.Theme != "system" && !slices.Contains(Themes, s.Theme) {
 		return errors.New("invalid theme")
 	}
 	if s.RetentionDays < 0 || s.RetentionDays > 3650 {

@@ -93,3 +93,14 @@
 
 .resize-handle { background: var(--border); transition: background 120ms; }
 .resize-handle:hover, .resize-handle[data-separator-state="drag"], .resize-handle:focus-visible { background: var(--primary); outline: none; }
+
+/* Theme syntax colours for chat code blocks (dark themes with a syntax palette, see theme.ts). */
+[data-syntax] .hljs-keyword, [data-syntax] .hljs-selector-tag, [data-syntax] .hljs-meta .hljs-keyword, [data-syntax] .hljs-doctag { color: var(--syn-keyword); }
+[data-syntax] .hljs-string, [data-syntax] .hljs-regexp, [data-syntax] .hljs-meta .hljs-string { color: var(--syn-string); }
+[data-syntax] .hljs-number { color: var(--syn-number); }
+[data-syntax] .hljs-comment, [data-syntax] .hljs-quote { color: var(--syn-comment); font-style: italic; }
+[data-syntax] .hljs-title.function_, [data-syntax] .hljs-title { color: var(--syn-function); }
+[data-syntax] .hljs-type, [data-syntax] .hljs-built_in, [data-syntax] .hljs-title.class_, [data-syntax] .hljs-title.class_.inherited__ { color: var(--syn-type); }
+[data-syntax] .hljs-literal, [data-syntax] .hljs-symbol, [data-syntax] .hljs-variable.constant_, [data-syntax] .hljs-attr { color: var(--syn-constant); }
+[data-syntax] .hljs-name, [data-syntax] .hljs-tag, [data-syntax] .hljs-selector-class, [data-syntax] .hljs-selector-id { color: var(--syn-tag); }
+[data-syntax] .hljs-attribute, [data-syntax] .hljs-property { color: var(--syn-attribute); }
