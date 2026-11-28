@@ -90,6 +90,15 @@ sudo /usr/lib/agent-workspace/aw-provisioner adopt --approve workspace-acl
 /usr/lib/agent-workspace/aw-provisioner aur-build docker-rootless-extras   # as your user
 ```
 
+After upgrading the package or editing `/etc/agent-workspace/worker.env`, restart the worker service, because
+it does not pick up changes on its own:
+
+```bash
+sudo systemctl --user -M claude@ restart aw-worker.service
+```
+
+See [docs/PROVISIONING.md](docs/PROVISIONING.md#restarting-the-worker-after-changes).
+
 ## Status
 
 | Area | Status |

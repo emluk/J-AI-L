@@ -43,6 +43,23 @@ membership, so no re-login) → `worker-service` (user unit of the worker accoun
 
 The system Docker daemon, other users' daemons and existing projects are never changed.
 
+### Restarting the worker after changes
+
+The worker reads its binary and `/etc/agent-workspace/worker.env` only at startup. Re-running the provisioner
+restarts it only when the unit file changed or the service is not running, so after you upgrade the package
+(a new `aw-worker` binary) or edit `worker.env`, restart the worker yourself:
+
+```bash
+sudo systemctl --user -M claude@ restart aw-worker.service
+```
+
+Replace `claude` if your worker account has a different name. Worker-owned terminals do not survive a restart.
+To check that it came back:
+
+```bash
+sudo systemctl --user -M claude@ status aw-worker.service
+```
+
 ## Windows and macOS
 
 > **Status: incomplete.** The steps below are implemented and unit-tested, but setup cannot run end to end yet:
