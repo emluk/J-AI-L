@@ -90,6 +90,8 @@ export interface WorkspaceRequest {
   agent: string;
   model: string;
   permissionMode: string;
+  /** "" = the agent's default. */
+  effort: string;
   authProfileId: string;
   resources: Resources;
   network: NetworkPolicy;
@@ -108,7 +110,7 @@ export interface WorkspaceStatus {
   diskBytes: number;
 }
 
-export interface AgentProfile { id: string; name: string; agent: string; model: string; permissionMode: string }
+export interface AgentProfile { id: string; name: string; agent: string; model: string; permissionMode: string; effort?: string }
 
 export interface WorkspaceDetails {
   workspace: Workspace;

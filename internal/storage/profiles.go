@@ -58,19 +58,20 @@ type AgentProfile struct {
 	Agent          string `json:"agent"`
 	Model          string `json:"model"`
 	PermissionMode string `json:"permissionMode"`
+	Effort         string `json:"effort"` // empty = agent default
 }
 
 func (s *Store) PutAgentProfile(p *AgentProfile) error {
-	_, err := s.db.Exec(`INSERT INTO agent_profiles(id,name,agent,model,permission_mode,created_at) VALUES(?,?,?,?,?,?)
-		ON CONFLICT(id) DO UPDATE SET name=excluded.name, agent=excluded.agent, model=excluded.model, permission_mode=excluded.permission_mode`,
-		p.ID, p.Name, p.Agent, p.Model, p.PermissionMode, now())
+	_, err := s.db.Exec(`INSERT INTO agent_profiles(id,name,agent,model,permission_mode,effort,created_at) VALUES(?,?,?,?,?,?,?)
+		ON CONFLICT(id) DO UPDATE SET name=excluded.name, agent=excluded.agent, model=excluded.model, permission_mode=excluded.permission_mode, effort=excluded.effort`,
+		p.ID, p.Name, p.Agent, p.Model, p.PermissionMode, p.Effort, now())
 	return err
 }
 
 func (s *Store) AgentProfile(id string) (*AgentProfile, error) {
 	var p AgentProfile
-	err := s.db.QueryRow(`SELECT id,name,agent,model,permission_mode FROM agent_profiles WHERE id=?`, id).
-		Scan(&p.ID, &p.Name, &p.Agent, &p.Model, &p.PermissionMode)
+	err := s.db.QueryRow(`SELECT id,name,agent,model,permission_mode,effort FROM agent_profiles WHERE id=?`, id).
+		Scan(&p.ID, &p.Name, &p.Agent, &p.Model, &p.PermissionMode, &p.Effort)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}

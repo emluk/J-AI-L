@@ -175,7 +175,7 @@ export function createMock(): { backend: Backend; bus: EventBus } {
       return w;
     },
     UpdateWorkspace: async () => ws,
-    GetWorkspace: async (id) => ({ workspace: workspaces.find((w) => w.id === id)!, agentProfile: { id: "a", name: "Claude", agent: "claude-code", model: "", permissionMode: "default" }, status: { workspaceId: id, projectDir: ws.projectDir, state: "running", image: "agentws/node:0.1.0", imagePresent: true, diskBytes: 182e6 } }),
+    GetWorkspace: async (id) => ({ workspace: workspaces.find((w) => w.id === id)!, agentProfile: { id: "a", name: "Claude", agent: "claude-code", model: "", permissionMode: "default", effort: "" }, status: { workspaceId: id, projectDir: ws.projectDir, state: "running", image: "agentws/node:0.1.0", imagePresent: true, diskBytes: 182e6 } }),
     SyncWorkspace: ok,
     StartWorkspace: async (id) => ({ workspaceId: id, projectDir: ws.projectDir, state: "running", image: "agentws/node:0.1.0", imagePresent: true, diskBytes: 0 }),
     StopWorkspace: ok,
