@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="packaging/icons/jail.svg" alt="J-AI-L logo: a mischievous robot in a cage" width="160">
+</p>
+
 # J-AI-L
 
 A desktop client for AI coding agents (Claude Code first) running in isolated, rootless-Docker
