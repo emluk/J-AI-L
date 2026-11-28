@@ -79,6 +79,7 @@ export interface Backend {
   RenamePath(wsId: string, from: string, to: string): Promise<void>;
   DeletePath(wsId: string, path: string): Promise<void>;
   UploadFiles(wsId: string, destDir: string): Promise<number>;
+  UploadFolder(wsId: string, destDir: string): Promise<number>;
   UploadDrop(token: string, wsId: string, destDir: string): Promise<number>;
   DownloadFile(wsId: string, path: string): Promise<string>;
   ExportArtifacts(wsId: string, paths: string[]): Promise<number>;

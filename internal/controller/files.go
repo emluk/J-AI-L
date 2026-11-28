@@ -168,6 +168,21 @@ func (a *App) UploadFiles(workspaceID, destDir string) (int, error) {
 	return a.uploadPaths(workspaceID, dest, paths)
 }
 
+// UploadFolder uploads a folder the user selects in a native dialog, with its
+// contents, into destDir. Symlinks and dependency/build folders are skipped
+// (see uploadTree).
+func (a *App) UploadFolder(workspaceID, destDir string) (int, error) {
+	dest, err := cleanRel(destDir)
+	if err != nil {
+		return 0, err
+	}
+	dir, err := a.ui.OpenDirectory("Upload folder to " + dest)
+	if err != nil || dir == "" {
+		return 0, err
+	}
+	return a.uploadPaths(workspaceID, dest, []string{dir})
+}
+
 func (a *App) uploadPaths(ws, dest string, paths []string) (int, error) {
 	n := 0
 	for _, p := range paths {
