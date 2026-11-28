@@ -4,12 +4,12 @@ pkgver=0.4.0
 pkgrel=1
 pkgdesc="J-AI-L: desktop client for AI coding agents in isolated rootless-Docker sandboxes"
 arch=(x86_64 aarch64)
-url="https://example.invalid/jail"
+url="https://github.com/emluk/J-AI-L"
 # Formerly packaged as agent-workspace; it owned the same files under
 # /usr/lib/agent-workspace, which keep their name so installed sandboxes work.
 conflicts=(agent-workspace)
 replaces=(agent-workspace)
-license=(TBD)
+license=(MIT)
 depends=(webkit2gtk-4.1 gtk3 libsecret polkit systemd docker docker-compose acl)
 optdepends=(
   'docker-rootless-extras: rootless Docker for the worker account (AUR; the setup wizard can build it as your user)'
@@ -45,4 +45,5 @@ package() {
   done
   install -Dm644 packaging/icons/jail.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/jail.svg"
   install -Dm644 packaging/arch/jail.desktop "$pkgdir/usr/share/applications/jail.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

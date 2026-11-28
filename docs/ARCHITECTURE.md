@@ -22,7 +22,8 @@ internal/          — worker side —
   terminal         worker-owned PTYs with scrollback (detach/reattach)
   remotecontrol    Claude Remote Control in a dedicated interactive session
   preview          preview discovery, readiness, VPN-agnostic exposure forwarder
-  filesystem, git  confined file operations; Git inside the agent container
+  filesystem, git  confined file operations; Git inside the agent container (and bundle export for signing)
+  browserbridge    lets sandbox programs ask the desktop to open a URL (BROWSER helper, confirmed natively)
   security         validator and nftables network policy
   docker           minimal Docker Engine API client
 
@@ -31,6 +32,8 @@ internal/          — desktop side —
   storage          SQLite store (migrations in /migrations)
   transport        worker client (reconnect, replay); transport/{unix,ssh,wsl,macvm}
   logs, secrets    categorized redacted logs; OS keyring
+  signing          desktop-side signing and pushing of workspace commits (see SECURITY.md)
+  ids              random identifiers
   ui               embedded frontend build
 
 internal/provisioning   engine (plan → approve → apply → verify → journal)
@@ -45,10 +48,13 @@ frontend/src
   stores       zustand application store
   hooks        small React hooks
   components   shared UI (shadcn-style primitives, Markdown, editor, QR code)
+  lib          labels, Monaco setup, helpers
   features     conversation, sidebar, files, git, previews, containers, terminal, settings, setup
 images/        embedded container templates (pinned versions)
 migrations/    versioned SQLite migrations
-packaging/     arch, windows, macos
+packaging/     arch, windows, macos, icons
+scripts/       guest binary cross-compilation
+tests/         manual acceptance checklist
 ```
 
 ## Dependency rules
@@ -74,16 +80,19 @@ stream offsets so reattached views apply output exactly once.
 
 ## Agent sessions
 
-Each conversation is one `claude -p --input-format stream-json --output-format stream-json --permission-prompt-tool stdio
---replay-user-messages` process, normalized into protocol events (deltas, tool cards, permission requests, usage, file
+Each conversation is one `claude -p --input-format stream-json --output-format stream-json --verbose
+--include-partial-messages --permission-prompt-tool stdio --replay-user-messages` process (plus `--model`,
+`--permission-mode`, `--effort`, `--resume` and `--append-system-prompt` as needed), normalized into protocol events (deltas, tool cards, permission requests, usage, file
 changes). Settings go through Claude Code's stdio control protocol; requests are matched with their responses, so a
 refusal reaches the user instead of being ignored.
 
 - **Options** come from Claude Code itself: its `initialize` response lists the models (with versions and supported
   effort levels) and whether Remote Control is available. The adapter reports them as a `session.options` event.
 - **Model** and most **permission modes** (`default`, `acceptEdits`, `auto`, `plan`) change in the running process.
-  **Effort** is a launch option, and **bypass** can only be entered by a process launched in it; both restart the process
-  and resume the conversation (`agents.ErrRestartRequired`).
+  **Effort** is a launch option: changing it restarts a running process and resumes the conversation (a stopped
+  conversation picks it up on its next start). **Bypass** can only be entered by a process launched in it; the adapter
+  returns `agents.ErrRestartRequired` and the session manager restarts and resumes. New conversations start with the
+  workspace's default model and effort.
 - **Remote Control** is switched on inside the same process (`remote_control` control request): the phone/web client
   and the application share one conversation. Input from the client is echoed back (`--replay-user-messages`) and shown
   as a `user.message` with origin `remote`; the application's own prompts carry a uuid and are not shown twice. A
