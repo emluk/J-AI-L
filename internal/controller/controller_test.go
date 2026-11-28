@@ -183,24 +183,35 @@ func TestEventsFromOtherEnvironmentAreDropped(t *testing.T) {
 	app.db.PutSession(&storage.Session{ID: "s-victim", WorkspaceID: "ws-victim", Title: "t", Agent: "claude-code"})
 	ev := &protocol.Event{V: 1, ID: "e1", WorkspaceID: "ws-victim", SessionID: "s-victim", Seq: 999, TS: time.Now(),
 		Type: protocol.AssistantMessageCompleted, Payload: json.RawMessage(`{"messageId":"m","text":"spoofed"}`)}
-	ui.mu.Lock()
-	before := len(ui.events)
-	ui.mu.Unlock()
+	// Only agent events count: background updates (environment state etc.)
+	// may be emitted at any time.
+	agentEvents := func() int {
+		ui.mu.Lock()
+		defer ui.mu.Unlock()
+		n := 0
+		for _, e := range ui.events {
+			if e == "agent:event" {
+				n++
+			}
+		}
+		return n
+	}
+	before := agentEvents()
 	app.handleEvent("env-local", ev)
 	evs, _ := app.db.SessionEvents("s-victim", 0)
 	if len(evs) != 0 {
 		t.Fatal("event for another environment's workspace was stored")
 	}
-	ui.mu.Lock()
-	after := len(ui.events)
-	ui.mu.Unlock()
-	if after != before {
+	if agentEvents() != before {
 		t.Fatal("spoofed event forwarded to UI")
 	}
 	// The same event from the owning environment is accepted.
 	app.handleEvent("env-other", ev)
 	if evs, _ := app.db.SessionEvents("s-victim", 0); len(evs) != 1 {
 		t.Fatal("legitimate event not stored")
+	}
+	if agentEvents() != before+1 {
+		t.Fatal("legitimate event not forwarded to UI")
 	}
 }
 
