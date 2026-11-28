@@ -186,7 +186,7 @@ export interface EnvStats { containers: number; running: number; images: number;
 export interface Artifact { workspaceId: string; sessionId: string; path: string; kind: string; createdAt: string }
 export interface AttachmentRef { token: string; name: string; size: number; mediaType: string; preview?: string }
 export interface TermOpenResult { termId: string; title: string }
-export interface Settings { theme: "system" | "light" | "dark"; retentionDays: number; externalEditor: string[]; defaultModel: string }
+export interface Settings { theme: string /* "system" or a theme id */; retentionDays: number; externalEditor: string[]; defaultModel: string }
 export interface Forward { id: string; workspaceId: string; remotePort: number; localAddr: string }
 export interface SSHConfig { host: string; port: number; user: string; auth: "agent" | "key" | "password"; keyPath?: string; workerPath?: string }
 

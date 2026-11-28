@@ -32,7 +32,7 @@ interface State {
   criticalChecks: Record<string, string[]>; // by environment
   pendingDrop?: { token: string; names: string[] };
   openFile?: { path: string; diff?: { staged: boolean } };
-  theme: "light" | "dark";
+  theme: string; // active theme id, see features/settings/theme.ts
 
   init(): Promise<void>;
   refreshEnvs(): Promise<void>;

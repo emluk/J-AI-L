@@ -3,8 +3,9 @@ import { Hammer, KeyRound, LogIn, LogOut, RefreshCw, Plus } from "lucide-react";
 import { api } from "../../api/backend";
 import { useStore } from "../../stores/app";
 import type { AuthProfile, AuthStatus, Settings, Template } from "../../api/types";
-import { Badge, Button, Dialog, DialogContent, Field, Input, Select, Spinner, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "../../components/ui";
-import { applyTheme } from "./theme";
+import { Badge, Button, Dialog, DialogContent, Field, Input, Spinner, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "../../components/ui";
+import { applyTheme, THEMES, themeById } from "./theme";
+import { cn } from "../../lib/utils";
 import { closeDialog as close } from "./closeDialog";
 
 export function SettingsDialog() {
@@ -14,7 +15,11 @@ export function SettingsDialog() {
   const [editor, setEditor] = useState("");
   useEffect(() => { api.GetSettings().then((x) => { setS(x); setEditor((x.externalEditor ?? []).join(" ")); }).catch((e) => st.fail("Loading settings failed", e)); }, []);
   const save = async (next: Settings) => {
-    try { await api.UpdateSettings(next); setS(next); if (next.theme !== s?.theme) applyTheme(next.theme); st.toast("success", "Settings saved"); } catch (e) { st.fail("Saving settings failed", e); }
+    try {
+      await api.UpdateSettings(next); setS(next);
+      // A theme change is its own feedback; only confirm other settings.
+      if (next.theme !== s?.theme) applyTheme(next.theme); else st.toast("success", "Settings saved");
+    } catch (e) { st.fail("Saving settings failed", e); }
   };
   return (
     <Dialog open onOpenChange={(o) => !o && close()}>
@@ -32,8 +37,7 @@ export function SettingsDialog() {
           <TabsContent value="general" className="space-y-4">
             {s && (
               <>
-                <Field label="Theme"><Select className="w-full" value={s.theme} onValueChange={(v) => save({ ...s, theme: v as Settings["theme"] })}
-                  options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /></Field>
+                <Field label="Theme" hint="System follows your desktop's light or dark preference."><ThemePicker value={s.theme} onChange={(theme) => save({ ...s, theme })} /></Field>
                 <Field label="Conversation retention (days, 0 = keep forever)" hint="Stored events and messages older than this are purged on startup.">
                   <Input type="number" min={0} value={s.retentionDays} onChange={(e) => setS({ ...s, retentionDays: Number(e.target.value) })} onBlur={() => save(s)} />
                 </Field>
@@ -150,6 +154,37 @@ function TemplatesPanel({ envId }: { envId?: string }) {
         </div>
       ))}
       <Button size="sm" variant="outline" onClick={() => setEdit({ name: "custom", title: "Custom", description: "", image: "", dockerfile: "FROM agentws/base:0.1.0\n", resources: {}, builtin: false, built: false })}><Plus /> Custom Dockerfile</Button>
+    </div>
+  );
+}
+
+function ThemePicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const current = value === "system" || !themeById(value) ? "system" : value;
+  const card = (id: string, label: string, swatches: [string, string, string][]) => (
+    <button key={id} type="button" role="radio" aria-checked={current === id} onClick={() => current !== id && onChange(id)}
+      className={cn("flex flex-col gap-1.5 rounded-md border p-1.5 text-left text-[12px] outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        current === id && "border-primary ring-1 ring-primary")}>
+      <div className="flex h-10 overflow-hidden rounded-sm border">
+        {swatches.map(([bg, cardBg, primary], i) => (
+          <div key={i} className="flex flex-1 items-end gap-1 p-1" style={{ background: bg }}>
+            <div className="h-4 flex-1 rounded-[3px]" style={{ background: cardBg, boxShadow: "inset 0 0 0 1px rgb(128 128 128 / 0.25)" }} />
+            <div className="h-4 w-2.5 rounded-[3px]" style={{ background: primary }} />
+          </div>
+        ))}
+      </div>
+      <span className="truncate px-0.5">{label}</span>
+    </button>
+  );
+  const grid = "grid grid-cols-3 gap-2 sm:grid-cols-5";
+  return (
+    <div role="radiogroup" aria-label="Theme" className="space-y-3">
+      <div className={grid}>{card("system", "System", [themeById("light")!.swatch, themeById("dark")!.swatch])}</div>
+      {(["light", "dark"] as const).map((kind) => (
+        <div key={kind} className="space-y-1.5">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{kind === "light" ? "Light" : "Dark"}</div>
+          <div className={grid}>{THEMES.filter((t) => t.kind === kind).map((t) => card(t.id, t.label, [t.swatch]))}</div>
+        </div>
+      ))}
     </div>
   );
 }
