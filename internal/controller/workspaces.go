@@ -22,6 +22,7 @@ type WorkspaceRequest struct {
 	Agent          string                 `json:"agent"`
 	Model          string                 `json:"model"`
 	PermissionMode string                 `json:"permissionMode"`
+	Effort         string                 `json:"effort"`
 	AuthProfileID  string                 `json:"authProfileId"`
 	Resources      protocol.Resources     `json:"resources"`
 	Network        protocol.NetworkPolicy `json:"network"`
@@ -59,6 +60,9 @@ func (a *App) CreateWorkspace(r WorkspaceRequest) (*storage.Workspace, error) {
 	if _, err := a.db.Environment(r.EnvironmentID); err != nil {
 		return nil, errors.New("unknown environment")
 	}
+	if !effortLevels[r.Effort] {
+		return nil, errors.New("invalid effort level")
+	}
 	id := newID("ws-", 5)
 	if r.AuthProfileID == "" {
 		r.AuthProfileID = "auth-shared"
@@ -74,7 +78,7 @@ func (a *App) CreateWorkspace(r WorkspaceRequest) (*storage.Workspace, error) {
 	if r.Agent == "" {
 		r.Agent = "claude-code"
 	}
-	ag := &storage.AgentProfile{ID: "agent-" + strings.TrimPrefix(id, "ws-"), Name: r.Name, Agent: r.Agent, Model: r.Model, PermissionMode: r.PermissionMode}
+	ag := &storage.AgentProfile{ID: "agent-" + strings.TrimPrefix(id, "ws-"), Name: r.Name, Agent: r.Agent, Model: r.Model, PermissionMode: r.PermissionMode, Effort: r.Effort}
 	if ag.PermissionMode == "" {
 		ag.PermissionMode = "default"
 	}
@@ -107,6 +111,9 @@ func (a *App) UpdateWorkspace(id string, r WorkspaceRequest) (*storage.Workspace
 	if err := validName(r.Name); err != nil {
 		return nil, err
 	}
+	if !effortLevels[r.Effort] {
+		return nil, errors.New("invalid effort level")
+	}
 	w.Name, w.Template, w.Resources, w.Network, w.AllowDocker, w.Env = r.Name, r.Template, r.Resources, r.Network, r.AllowDocker, r.Env
 	if r.AuthProfileID != "" {
 		if _, err := a.db.AuthProfile(r.AuthProfileID); err != nil {
@@ -115,7 +122,7 @@ func (a *App) UpdateWorkspace(id string, r WorkspaceRequest) (*storage.Workspace
 		w.AuthProfileID = r.AuthProfileID
 	}
 	if ag, err := a.db.AgentProfile(w.AgentProfileID); err == nil {
-		ag.Model, ag.PermissionMode = r.Model, r.PermissionMode
+		ag.Model, ag.PermissionMode, ag.Effort = r.Model, r.PermissionMode, r.Effort
 		if ag.PermissionMode == "" {
 			ag.PermissionMode = "default"
 		}

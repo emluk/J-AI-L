@@ -44,7 +44,7 @@ func (a *App) CreateSession(workspaceID string, r SessionRequest) (*storage.Sess
 	if r.PermissionMode == "" {
 		r.PermissionMode = ag.PermissionMode
 	}
-	s := &storage.Session{ID: newID("s-", 10), WorkspaceID: w.ID, Title: r.Title, Agent: ag.Agent, Model: r.Model,
+	s := &storage.Session{ID: newID("s-", 10), WorkspaceID: w.ID, Title: r.Title, Agent: ag.Agent, Model: r.Model, Effort: ag.Effort,
 		PermissionMode: r.PermissionMode, Status: "starting"}
 	if err := a.db.PutSession(s); err != nil {
 		return nil, err

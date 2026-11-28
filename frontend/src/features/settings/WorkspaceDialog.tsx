@@ -1,9 +1,9 @@
-import { permissionLabels } from "../../lib/labels";
+import { effortLabels, permissionLabels } from "../../lib/labels";
 import { useEffect, useState } from "react";
 import { Trash, GitBranch, Upload } from "lucide-react";
 import { api } from "../../api/backend";
 import { useStore } from "../../stores/app";
-import type { AuthProfile, WorkspaceRequest } from "../../api/types";
+import type { AuthProfile, ModelOption, WorkspaceRequest } from "../../api/types";
 import { AlertIcon, Badge, Button, Checkbox, Dialog, DialogContent, Field, Input, Select, Spinner, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "../../components/ui";
 import { closeDialog as close } from "./closeDialog";
 
@@ -24,6 +24,7 @@ export function WorkspaceDialog({ editId }: { editId?: string }) {
     agent: "claude-code",
     model: "",
     permissionMode: "default",
+    effort: "",
     authProfileId: existing?.authProfileId ?? "auth-shared",
     resources: existing?.resources ?? { cpus: 0, memoryMb: 0, pidsLimit: 0, turnTimeoutSec: 0 },
     network: existing?.network ?? { internet: true, lan: false, hostServices: false },
@@ -35,7 +36,7 @@ export function WorkspaceDialog({ editId }: { editId?: string }) {
   useEffect(() => { api.ListAuthProfiles().then(setProfiles).catch(() => {}); }, []);
   useEffect(() => { if (r.environmentId) void st.loadTemplates(r.environmentId); }, [r.environmentId]);
   useEffect(() => {
-    if (existing) api.GetWorkspace(existing.id).then((d) => d.agentProfile && setR((x) => ({ ...x, model: d.agentProfile!.model, permissionMode: d.agentProfile!.permissionMode }))).catch(() => {});
+    if (existing) api.GetWorkspace(existing.id).then((d) => d.agentProfile && setR((x) => ({ ...x, model: d.agentProfile!.model, permissionMode: d.agentProfile!.permissionMode, effort: d.agentProfile!.effort ?? "" }))).catch(() => {});
   }, [existing?.id]);
 
   const submit = async () => {
@@ -59,6 +60,24 @@ export function WorkspaceDialog({ editId }: { editId?: string }) {
       setBusy(false);
     }
   };
+
+  // Model list: what a running Claude Code last reported (with versions and
+  // effort levels), preferring this workspace's conversations; before any
+  // conversation ran, the adapter's static aliases.
+  const caps = st.envs.find((e) => e.id === r.environmentId)?.hello?.agents?.[r.agent];
+  const ownSessions = new Set((existing ? st.sessions[existing.id] ?? [] : []).map((s) => s.id));
+  const reported = Object.entries(st.transcripts)
+    .sort(([a], [b]) => Number(ownSessions.has(b)) - Number(ownSessions.has(a)))
+    .find(([, t]) => t.options?.models?.length)?.[1].options!.models;
+  const models: ModelOption[] = reported ?? (caps?.models ?? ["default", "opus", "sonnet", "haiku"]).map((m) => ({ value: m, label: m === "default" ? "Default model" : m }));
+  const chosenModel = r.model || "default";
+  const currentModel = models.find((m) => m.value === chosenModel) ?? models.find((m) => m.resolved === chosenModel);
+  const modelOpts = models.map((m) => ({ value: m.value, label: m.label, description: m.description }));
+  if (!currentModel) modelOpts.push({ value: chosenModel, label: chosenModel, description: undefined });
+  // Effort levels of the chosen model if known, otherwise every level.
+  const efforts = currentModel?.effortLevels ?? (reported ? [] : Object.keys(effortLabels));
+  const effortOpts = [{ value: "default", label: "Default effort" }, ...efforts.map((e) => ({ value: e, label: effortLabels[e] ?? e }))];
+  if (r.effort && !efforts.includes(r.effort)) effortOpts.push({ value: r.effort, label: effortLabels[r.effort] ?? r.effort });
 
   const num = (v: string) => (v === "" ? 0 : Number(v));
   return (
@@ -96,7 +115,17 @@ export function WorkspaceDialog({ editId }: { editId?: string }) {
               <Select className="w-full" value={r.authProfileId} placeholder="Choose a profile" onValueChange={(v) => setR({ ...r, authProfileId: v })}
                 options={[...profiles.map((p) => ({ value: p.id, label: `${p.name} (${p.scope})` })), ...(existing ? [] : [{ value: "new-workspace", label: "New login for this workspace only" }])]} />
             </Field>
-            <Field label="Default model"><Input value={r.model} onChange={(e) => setR({ ...r, model: e.target.value })} placeholder="default (e.g. opus, sonnet)" /></Field>
+            <Field label="Default model">
+              <Select className="w-full" value={currentModel?.value ?? chosenModel} options={modelOpts} onValueChange={(v) => {
+                // Drop an effort level the newly chosen model does not offer.
+                const levels = models.find((m) => m.value === v)?.effortLevels;
+                setR({ ...r, model: v === "default" ? "" : v, effort: levels && !levels.includes(r.effort) ? "" : r.effort });
+              }} />
+            </Field>
+            <Field label="Default effort" hint={efforts.length === 0 ? "The chosen model does not offer effort levels." : undefined}>
+              <Select className="w-full" value={r.effort || "default"} options={effortOpts} disabled={efforts.length === 0 && !r.effort}
+                onValueChange={(v) => setR({ ...r, effort: v === "default" ? "" : v })} />
+            </Field>
             <Field label="Default permission mode">
               <Select className="w-full" value={r.permissionMode} onValueChange={(v) => setR({ ...r, permissionMode: v })}
                 options={Object.entries(permissionLabels).map(([value, label]) => ({ value, label }))} />

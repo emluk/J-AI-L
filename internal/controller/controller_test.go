@@ -148,6 +148,33 @@ func TestControllerWorkspaceFilesAndSessions(t *testing.T) {
 	}
 }
 
+func TestWorkspaceDefaultEffort(t *testing.T) {
+	app, _, _ := setup(t)
+	if _, err := app.CreateWorkspace(WorkspaceRequest{Name: "Bad", EnvironmentID: "env-local", Template: "base", Effort: "turbo"}); err == nil {
+		t.Fatal("invalid effort level accepted")
+	}
+	ws, err := app.CreateWorkspace(WorkspaceRequest{Name: "Effort", EnvironmentID: "env-local", Template: "base", Model: "opus", Effort: "high"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ag, err := app.db.AgentProfile(ws.AgentProfileID)
+	if err != nil || ag.Model != "opus" || ag.Effort != "high" {
+		t.Fatalf("%v %+v", err, ag)
+	}
+	// New conversations inherit the workspace defaults (the start itself
+	// fails without Docker, but the session is recorded).
+	s, _ := app.CreateSession(ws.ID, SessionRequest{})
+	if s == nil || s.Model != "opus" || s.Effort != "high" {
+		t.Fatalf("session did not inherit defaults: %+v", s)
+	}
+	if _, err := app.UpdateWorkspace(ws.ID, WorkspaceRequest{Name: "Effort", Template: "base", Effort: "max"}); err != nil {
+		t.Fatal(err)
+	}
+	if ag, _ := app.db.AgentProfile(ws.AgentProfileID); ag.Effort != "max" {
+		t.Fatalf("effort not updated: %+v", ag)
+	}
+}
+
 func TestEventsFromOtherEnvironmentAreDropped(t *testing.T) {
 	app, ui, _ := setup(t)
 	// A workspace assigned to another environment.
