@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { GitBranch, GitCommitHorizontal, Minus, Plus, RefreshCw, X } from "lucide-react";
+import { CloudUpload, GitBranch, GitCommitHorizontal, Minus, Plus, RefreshCw, Signature, UserPen, X } from "lucide-react";
+import { AuthorView, PushView, SignView } from "./SignPush";
 import { api } from "../../api/backend";
 import { activeWorkspace, useStore } from "../../stores/app";
 import type { GitCommit, GitDiff, GitFile, GitStatus } from "../../api/types";
@@ -34,6 +35,7 @@ export function GitPanel() {
   const [branch, setBranch] = useState<string>();
   const [diff, setDiff] = useState<{ path: string; staged: boolean; data?: GitDiff }>();
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<"sign" | "push" | "author">();
 
   const refresh = useCallback(async () => {
     if (!ws) return;
@@ -63,6 +65,13 @@ export function GitPanel() {
     try { await api.GitStage(ws.id, paths, unstage); await refresh(); } catch (e) { st.fail("Staging failed", e); }
   };
 
+  if (view) {
+    const done = (changed: boolean) => { setView(undefined); if (changed) void refresh(); };
+    if (view === "sign") return <SignView wsId={ws.id} onClose={done} />;
+    if (view === "push") return <PushView wsId={ws.id} onClose={done} />;
+    return <AuthorView wsId={ws.id} onClose={done} />;
+  }
+
   if (diff) {
     return (
       <div className="flex h-full min-h-0 flex-col">
@@ -89,6 +98,9 @@ export function GitPanel() {
         {status.ahead > 0 && <Badge variant="primary">↑{status.ahead}</Badge>}
         {status.behind > 0 && <Badge variant="warning">↓{status.behind}</Badge>}
         <div className="flex-1" />
+        <Button variant="ghost" size="icon-sm" title="Sign commits…" onClick={() => setView("sign")}><Signature /></Button>
+        <Button variant="ghost" size="icon-sm" title="Push…" onClick={() => setView("push")}><CloudUpload /></Button>
+        <Button variant="ghost" size="icon-sm" title="Commit author…" onClick={() => setView("author")}><UserPen /></Button>
         <Button variant="ghost" size="icon-sm" title="New branch" onClick={() => setBranch("")}><Plus /></Button>
         <Button variant="ghost" size="icon-sm" title="Refresh" onClick={refresh}>{loading ? <Spinner /> : <RefreshCw />}</Button>
       </div>

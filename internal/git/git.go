@@ -242,4 +242,16 @@ func (w *Service) Register(r *rpc.Router) {
 	rpc.Handle(r, protocol.MGitStage, func(ctx context.Context, p protocol.GitStageParams) (any, error) { return nil, w.gitStage(ctx, p) })
 	rpc.Handle(r, protocol.MGitCommit, func(ctx context.Context, p protocol.GitCommitParams) (any, error) { return w.gitCommit(ctx, p) })
 	rpc.Handle(r, protocol.MGitBranch, func(ctx context.Context, p protocol.GitBranchParams) (any, error) { return nil, w.gitBranch(ctx, p) })
+	rpc.Handle(r, protocol.MGitBundleCreate, func(ctx context.Context, p protocol.GitBundleParams) (any, error) {
+		return CreateBundle(w.runner(ctx, p.WorkspaceID), p.File)
+	})
+	rpc.Handle(r, protocol.MGitBundleApply, func(ctx context.Context, p protocol.GitApplyParams) (any, error) {
+		return nil, ApplySigned(w.runner(ctx, p.WorkspaceID), p)
+	})
+	rpc.Handle(r, protocol.MGitMarkPushed, func(ctx context.Context, p protocol.GitMarkPushedParams) (any, error) {
+		return nil, MarkPushed(w.runner(ctx, p.WorkspaceID), p)
+	})
+	rpc.Handle(r, protocol.MGitIdentity, func(ctx context.Context, p protocol.GitIdentityParams) (any, error) {
+		return nil, SetIdentity(w.runner(ctx, p.WorkspaceID), p)
+	})
 }

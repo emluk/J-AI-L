@@ -61,6 +61,13 @@ const (
 	MGitCommit = "git.commit"
 	MGitBranch = "git.branch"
 
+	// Signing and pushing happen on the desktop (see internal/signing); the
+	// worker only moves commits in and out of the workspace as git bundles.
+	MGitBundleCreate = "git.bundleCreate"
+	MGitBundleApply  = "git.bundleApply"
+	MGitMarkPushed   = "git.markPushed"
+	MGitIdentity     = "git.identity"
+
 	MPreviewList       = "preview.list"
 	MPreviewExpose     = "preview.expose"
 	MPreviewInterfaces = "preview.interfaces"
@@ -427,6 +434,40 @@ type GitBranchParams struct {
 	WorkspaceID string `json:"workspaceId"`
 	Name        string `json:"name"`
 	Checkout    bool   `json:"checkout"`
+}
+
+// GitTransferDir holds bundles in transit (named jail-*.bundle), relative to
+// the project directory.
+const GitTransferDir = ".git"
+
+type GitBundleParams struct {
+	WorkspaceID string `json:"workspaceId"`
+	File        string `json:"file"` // base name inside GitTransferDir
+}
+
+type GitBundleInfo struct {
+	Branch string `json:"branch"` // short name of the checked-out branch
+	Tip    string `json:"tip"`
+}
+
+type GitApplyParams struct {
+	WorkspaceID string `json:"workspaceId"`
+	File        string `json:"file"`
+	Branch      string `json:"branch"`
+	Old         string `json:"old"` // the branch must still point here
+	New         string `json:"new"` // signed tip contained in the bundle (refs/heads/signed)
+}
+
+type GitMarkPushedParams struct {
+	WorkspaceID string `json:"workspaceId"`
+	Branch      string `json:"branch"`
+	Commit      string `json:"commit"`
+}
+
+type GitIdentityParams struct {
+	WorkspaceID string `json:"workspaceId"`
+	Name        string `json:"name"`
+	Email       string `json:"email"`
 }
 
 // ---- terminals ------------------------------------------------------------
