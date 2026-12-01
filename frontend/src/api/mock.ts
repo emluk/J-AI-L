@@ -3,6 +3,7 @@
 // streaming agent so the interface can be developed and reviewed.
 import type { Backend, EventBus } from "./backend";
 import type * as T from "./types";
+import { createUsageMock } from "./usageMock";
 
 let pushTarget = "";
 
@@ -255,6 +256,7 @@ export function createMock(): { backend: Backend; bus: EventBus } {
     UpdateSettings: ok,
     GetLogs: async (c) => [`{"time":"${now()}","level":"INFO","msg":"worker state","category":"${c}","state":"connected"}`],
     ExportDiagnostics: async () => "",
+    ...createUsageMock(),
     ListPreviews: async () => previews,
     ListNetworkInterfaces: async () => [
       { name: "lo", class: "loopback", kind: "loopback", up: true, addresses: ["127.0.0.1", "::1"], label: "Loopback (lo)" },

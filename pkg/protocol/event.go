@@ -314,6 +314,20 @@ type Usage struct {
 	ContextTokens int64 `json:"contextTokens,omitempty"`
 	// Cumulative is true for end-of-turn totals, false for per-call updates.
 	Cumulative bool `json:"cumulative,omitempty"`
+
+	// Per-request details for usage monitoring (non-cumulative updates only).
+	// MessageID is the provider's id of the API message, shared with the
+	// agent's own session records so both are counted once.
+	MessageID         string `json:"messageId,omitempty"`
+	Model             string `json:"model,omitempty"`
+	ProviderSessionID string `json:"providerSessionId,omitempty"`
+	// ParentToolUseID is set for usage of a subagent started by that tool call;
+	// such updates do not describe the conversation's own context.
+	ParentToolUseID string            `json:"parentToolUseId,omitempty"`
+	CacheWrite5m    *int64            `json:"cacheWrite5m,omitempty"`
+	CacheWrite1h    *int64            `json:"cacheWrite1h,omitempty"`
+	Dimensions      map[string]string `json:"dimensions,omitempty"`
+	AgentVersion    string            `json:"agentVersion,omitempty"`
 }
 
 type EnvStatus struct {

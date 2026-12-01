@@ -48,6 +48,10 @@ Binaries (`cmd/`):
 - **Development previews**: the app finds published ports, checks readiness, shows logs and a QR code, and can share
   a preview on your LAN and/or VPN once you approve it.
 - **Claude Remote Control** shared with the desktop chat, so you can continue a conversation from your phone.
+- **Usage & Costs**: token usage of Claude Code and Codex per workspace, conversation, model and agent, with
+  API-equivalent costs from a local pricing registry, subscription comparisons, budgets and exports. Collection is
+  automatic and local-only. It can include agents running directly on your computer (opt-in). See
+  [docs/USAGE.md](docs/USAGE.md).
 - **Sibling containers** (databases, services) on the workspace network, including Compose.
 - **Guided setup** that installs a dedicated, unprivileged worker account with rootless Docker, or adopts an
   existing one, and a security check that blocks agents from starting if a critical check fails.
@@ -59,7 +63,8 @@ For usage instructions and a full feature overview, see the documentation at
 **<https://software.emluk.de/J-AI-L/docs>**.
 
 The technical documentation for developers is in this repository: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-[docs/SECURITY.md](docs/SECURITY.md) and [docs/PROVISIONING.md](docs/PROVISIONING.md).
+[docs/SECURITY.md](docs/SECURITY.md), [docs/PROVISIONING.md](docs/PROVISIONING.md) and
+[docs/USAGE.md](docs/USAGE.md) (usage monitoring and cost analytics).
 
 ## Build
 
@@ -121,6 +126,7 @@ See [docs/PROVISIONING.md](docs/PROVISIONING.md#restarting-the-worker-after-chan
 | Remote Control shared with the chat (phone messages appear in the app; link kept sensitive), terminal fallback for older Claude Code | ✅ verified against Claude Code 2.1.331 up to the session link; **a real phone session not yet tested** |
 | Models and effort as reported by Claude Code; runtime model and mode changes; bypass and effort via resume | ✅ verified against Claude Code 2.1.331 |
 | Persistent worker-owned terminals with detach/reattach | ✅ (not across worker restarts) |
+| Usage monitoring and cost analytics (live, agent volumes, opt-in host agents, pricing, subscriptions, budgets) | ✅ unit-tested with synthetic session records; formats of Claude Code 2.1 and Codex 0.6x |
 | Provisioner: Arch install/adopt/validate/repair/uninstall, journal, approvals, AUR as user | ✅ unit-tested with a fake system; unprivileged `plan` run on a real adoptable host |
 | Security gate blocking agent launch on critical validation failures | ✅ |
 | Setup wizard (first run, adoption, repair, uninstall) | ✅ |

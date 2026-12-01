@@ -113,6 +113,7 @@ export function reduce(t: Transcript, e: AgentEvent): Transcript {
       break;
     }
     case "usage.updated":
+      if (p.parentToolUseId) break; // subagent requests do not describe this conversation's context
       next = {
         ...t,
         usage: p.cumulative

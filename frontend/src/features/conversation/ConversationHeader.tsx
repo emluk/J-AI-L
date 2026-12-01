@@ -1,5 +1,6 @@
 import { effortLabels, permissionLabels } from "../../lib/labels";
 import { RemoteControlButton } from "./RemoteControl";
+import { LiveUsage } from "../usage/LiveUsage";
 import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { api } from "../../api/backend";
@@ -51,7 +52,7 @@ export function Header({ sessionId }: { sessionId: string }) {
       {(t?.model || session.model) && <Badge className="shrink-0">{t?.model || session.model}</Badge>}
       <div className="min-w-2 flex-1" />
       <ContextMeter used={t?.usage.contextTokens || session.contextTokens} window={t?.usage.contextWindow || session.contextWindow} />
-      {(session.costUsd > 0 || (t?.usage.costUsd ?? 0) > 0) && <span className="text-[11px] text-muted-foreground" title="Reported API-equivalent cost">${Math.max(session.costUsd, t?.usage.costUsd ?? 0).toFixed(2)}</span>}
+      <LiveUsage sessionId={session.id} />
       {caps?.remoteControl && caps.remoteControl !== "none" && <RemoteControlButton sessionId={session.id} />}
       {caps?.modelSelection && (() => {
         // The running agent reports its models (with versions and effort

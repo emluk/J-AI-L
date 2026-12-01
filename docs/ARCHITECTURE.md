@@ -19,6 +19,7 @@ internal/          — worker side —
   workspace        registration, agent container lifecycle, containers, Compose, templates
   sessions         structured agent sessions (via adapters) and agent authentication
   agents           adapter interface; agents/claude implements Claude Code
+  usagescan        reads agent session records in auth volumes / agent containers, returns usage only
   terminal         worker-owned PTYs with scrollback (detach/reattach)
   remotecontrol    Claude Remote Control in a dedicated interactive session
   preview          preview discovery, readiness, VPN-agnostic exposure forwarder
@@ -33,6 +34,8 @@ internal/          — desktop side —
   transport        worker client (reconnect, replay); transport/{unix,ssh,wsl,macvm}
   logs, secrets    categorized redacted logs; OS keyring
   signing          desktop-side signing and pushing of workspace commits (see SECURITY.md)
+  usage            usage monitoring service: collection, usage.db (usage/store), pricing registry
+                   (usage/pricing), agent session parsers shared with the worker (usage/agentlog)
   ids              random identifiers
   ui               embedded frontend build
 
@@ -49,9 +52,9 @@ frontend/src
   hooks        small React hooks
   components   shared UI (shadcn-style primitives, Markdown, editor, QR code)
   lib          labels, Monaco setup, helpers
-  features     conversation, sidebar, files, git, previews, containers, terminal, settings, setup
+  features     conversation, sidebar, files, git, previews, containers, terminal, settings, setup, usage
 images/        embedded container templates (pinned versions)
-migrations/    versioned SQLite migrations
+migrations/    versioned SQLite migrations (usage/ holds those of the usage database)
 packaging/     arch, windows, macos, icons
 scripts/       guest binary cross-compilation
 tests/         manual acceptance checklist
@@ -111,3 +114,24 @@ name a scope (`private` = LAN + VPN, `lan` or `vpn`), never an interface. On eve
 the host's current private addresses and opens or closes one forwarder per address, so connecting a VPN or changing
 networks needs no user action. Intents are persisted by the worker and enforced by the controller: on every reconnect the controller compares the worker's exposures with the approvals in its `previews`
 table and withdraws anything unapproved.
+
+## Usage monitoring
+
+The controller owns the usage service (`internal/usage`) and its own SQLite database, `usage.db`. It has no
+foreign keys into the application database, so usage outlives workspaces and conversations.
+
+Records arrive from three places:
+
+1. **Live:** the Claude adapter emits a `usage.updated` event per API message, carrying the message id, the
+   model, the cache TTL split and the parent tool call for subagents. The controller queues these events, and a
+   writer stores them in batches at most once per second.
+2. **Worker:** `usage.sources` lists session files in the agent authentication volumes, plus Codex rollout files
+   in running agent containers when they are not in a volume. `usage.read` returns the usage records found
+   after a checkpoint. The worker reads volumes through `os.Root` below their mountpoint and parses them with
+   `usage/agentlog`. Only counters and identifiers cross the connection. The controller keeps the checkpoints and
+   validates every record.
+3. **Host (opt-in):** the controller reads the documented agent directories of the desktop user with the same
+   parsers.
+
+All three paths go through the same deduplication (by event key, reconciling instead of adding) and pricing. See
+[USAGE.md](USAGE.md).

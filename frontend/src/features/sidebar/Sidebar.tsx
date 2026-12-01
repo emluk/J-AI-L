@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, Box, Wrench, ChevronDown, ChevronRight, MessageSquare, Play, Plus, RefreshCw, Server, Settings, Square, Trash, Hammer, Cog } from "lucide-react";
+import { Archive, BarChart3, Box, Wrench, ChevronDown, ChevronRight, MessageSquare, Play, Plus, RefreshCw, Server, Settings, Square, Trash, Hammer, Cog } from "lucide-react";
 import { api } from "../../api/backend";
 import { envOf, useStore } from "../../stores/app";
 import type { Environment, Session } from "../../api/types";
@@ -54,6 +54,7 @@ export function Sidebar() {
         <div className="flex size-6 items-center justify-center rounded bg-primary text-primary-foreground"><Box className="size-3.5" /></div>
         <span className="font-semibold">J-AI-L</span>
         <div className="flex-1" />
+        <Button variant="ghost" size="icon-sm" title="Usage & Costs" onClick={() => st.set({ view: st.view === "usage" ? "main" : "usage" })}><BarChart3 /></Button>
         <Button variant="ghost" size="icon-sm" title="Settings" onClick={() => st.set({ dialog: { kind: "settings" } })}><Settings /></Button>
       </div>
 

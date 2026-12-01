@@ -289,3 +289,90 @@ export interface SetupOptions {
   imageSha256: string;
 }
 export interface AURBuild { package: string; file: string; sha256: string; pkgbuildSha256: string; pkgbuild: string }
+
+// ---- usage & costs -------------------------------------------------------------
+// Money is in nano-units (1e-9) of the currency; token counts may be null
+// when the agent does not report them (unknown is never shown as zero).
+
+export type ExecEnv = "container" | "host" | "unknown";
+export type AuthType = "subscription" | "api" | "unknown";
+
+export interface UsageFilter {
+  from: number; // unix ms, 0 = open
+  to: number;
+  agents: string[];
+  providers: string[];
+  models: string[];
+  workspaces: string[];
+  authTypes: string[];
+  environments: string[];
+  projects: string[];
+  sessionId: string;
+  appSessionId: string;
+}
+export interface UsageTotals {
+  records: number; inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number;
+  reasoningTokens: number; totalTokens: number; costNanos: number; apiCostNanos: number; unpriced: number; unknownTokens: number;
+  currencies: string[] | null; sessions: number; workspaces: number; first: number; last: number;
+  byEnvironment: Record<string, number> | null; costByEnvironment: Record<string, number> | null;
+}
+export interface UsageGroup extends UsageTotals { key: string; label: string }
+export interface UsagePage { offset: number; limit: number; sort: string; desc: boolean }
+export interface UsageRecord {
+  id: number; ts: number; provider: string; agent: string; agentVersion: string; model: string; workspaceId: string; workspaceName: string;
+  appSessionId: string; sessionId: string; parentSessionId: string; executionId: string; subagent: boolean; authType: AuthType;
+  inputTokens: number | null; outputTokens: number | null; cacheReadTokens: number | null; cacheWriteTokens: number | null;
+  cacheWrite5m: number | null; cacheWrite1h: number | null; reasoningTokens: number | null; totalTokens: number;
+  costNanos: number | null; currency: string; pricingVersion: string; collectionSource: "live" | "session_log" | "import";
+  executionEnvironment: ExecEnv; environmentId: string; sourceInstallationId: string; sourceProjectId: string; sourceProjectName: string;
+  dimensions?: Record<string, string>;
+}
+export interface UsageFacet { value: string; label: string; count: number }
+export interface UsageSettings {
+  enabled: boolean; hostMonitoring: boolean; extraDirs: string[]; hostAuth: Record<string, AuthType>;
+  retentionDays: number; liveIndicator: boolean; scanIntervalSec: number;
+}
+export interface CollectorStatus {
+  id: string; kind: "live" | "container" | "host"; agent?: string; label: string; dir?: string; installation?: string;
+  status: "active" | "historical_only" | "partial" | "unsupported" | "error" | "disabled" | "not_detected";
+  lastSuccess: number; lastError?: string; files: number; partialFiles: number; processed: number; imported: number;
+  duplicates: number; skipped: number; invalid: number; earliest: number; records: number;
+}
+export interface HostRootStatus extends CollectorStatus { exists: boolean; manual: boolean }
+export interface ImportProgress {
+  id: string; state: "running" | "done" | "cancelled" | "failed"; phase: string; filesDone: number; filesTotal: number;
+  imported: number; updated: number; duplicates: number; skipped: number; invalid: number; errors: number; lastError?: string;
+  started: number; finished?: number;
+}
+export interface UsageDiagnostics {
+  enabled: boolean; hostMonitoring: boolean; collectors: CollectorStatus[] | null;
+  stats: { records: number; unpriced: number; tombstones: number; files: number; earliest: number; latest: number; sizeBytes: number };
+  incomplete: { agent: string; sessionId: string; reason: string; at: number }[]; incompleteCount: number;
+  unpricedModels: UsageGroup[]; imports: ImportProgress[]; pricingVersion: string; databasePath: string;
+  hostRoots: HostRootStatus[] | null; limitations: string[];
+}
+export interface ConversationUsage extends UsageTotals { model: string; authType: AuthType; currency: string }
+export interface WorkspaceUsageReport { lifetime: UsageTotals; byAgent: UsageGroup[] | null; byModel: UsageGroup[] | null; sessions: UsageGroup[] | null; currency: string }
+export interface PriceRates { input?: string; output?: string; cacheRead?: string; cacheWrite5m?: string; cacheWrite1h?: string }
+export interface PriceEntry extends PriceRates {
+  provider: string; model: string; aliases?: string[]; effectiveFrom?: string; currency?: string;
+  tiers?: (PriceRates & { abovePromptTokens: number })[]; variants?: (PriceRates & { match: Record<string, string> })[];
+  multipliers?: { match: Record<string, string>; factor: string }[]; source?: string; note?: string; custom?: boolean;
+}
+export interface PricingInfo { version: string; defaultVersion: string; currency: string; entries: PriceEntry[] }
+export interface Subscription {
+  id: string; provider: string; name: string; price: string; currency: string; interval: "monthly" | "yearly";
+  cycleStart: string; agents: string[]; includedCredits?: string;
+}
+export interface SubscriptionComparison {
+  subscription: Subscription; periodStart: number; periodEnd: number; elapsedDays: number; totalDays: number;
+  subscriptionNanos: number; apiEquivalentNanos: number; savingsNanos: number; ratio: number; avgDailyNanos: number;
+  projectedNanos: number; breakEven: number; projectedBreakEven: number; tokens: number; currency: string; comparable: boolean;
+  creditsNanos?: number; apiCostNanos?: number; creditsRemaining?: number; warnings: string[];
+}
+export interface Budget {
+  id: string; name: string; metric: "api_cost" | "api_equivalent" | "tokens"; limit: string; provider?: string; agent?: string;
+  workspaceId?: string; environments?: string[]; period: "month" | "subscription"; subscriptionId?: string; thresholds: number[];
+}
+export interface BudgetStatus { budget: Budget; periodStart: number; periodEnd: number; used: number; limit: number; percent: number; unpriced: number; currency: string; reached: number[] }
+export interface UsageDeleteScope { all: boolean; from: number; to: number; workspaceId: string; agent: string; environment: string; allowReimport: boolean }

@@ -109,3 +109,22 @@ func (s *Store) DeleteSession(id string) error {
 	s.db.Exec(`DELETE FROM events WHERE session_id=?`, id)
 	return err
 }
+
+// ProviderSessions maps provider-native session ids to conversations (usage
+// attribution).
+func (s *Store) ProviderSessions() (map[string]Session, error) {
+	rows, err := s.db.Query(`SELECT ` + sessCols + ` FROM sessions WHERE provider_session_id<>''`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]Session{}
+	for rows.Next() {
+		x, err := scanSession(rows)
+		if err != nil {
+			return nil, err
+		}
+		out[x.ProviderSessionID] = *x
+	}
+	return out, rows.Err()
+}

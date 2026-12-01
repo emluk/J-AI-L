@@ -29,3 +29,10 @@ Docker integration test runs with `make test-integration`. The checks below need
 
 ## Remote
 - [ ] SSH worker: host key confirmation, no agent forwarding, reconnect after network loss, approved port forwards
+
+## Usage monitoring (real agents, any platform)
+- [ ] A Claude Code conversation in J-AI-L shows live usage; totals match `/cost` in the same session within one turn
+- [ ] Codex run in an agent-container terminal appears after the next scan; deleting the workspace keeps it
+- [ ] Host monitoring: enabling imports `~/.claude` and `~/.codex` history; a native `claude` session shows up within a minute; disabling stops it
+- [ ] The same session reachable from host and volume is counted once
+- [ ] Subscription comparison for the current Claude plan matches expectations; budgets notify once per threshold

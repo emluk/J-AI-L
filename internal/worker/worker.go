@@ -26,6 +26,7 @@ import (
 	"agentws/internal/security"
 	"agentws/internal/sessions"
 	"agentws/internal/terminal"
+	"agentws/internal/usagescan"
 	"agentws/internal/workspace"
 	"agentws/pkg/protocol"
 )
@@ -99,6 +100,7 @@ func New(cfg Config, log *slog.Logger) (*Worker, error) {
 	})
 	for _, svc := range []interface{ Register(*rpc.Router) }{
 		w.Workspaces, files, git.New(dk, w.Workspaces, files), w.Terminals, w.Sessions, w.Previews, w.Remote, w.Validator,
+		usagescan.New(dk, w.Workspaces),
 	} {
 		svc.Register(w.router)
 	}

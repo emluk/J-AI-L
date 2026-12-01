@@ -509,6 +509,38 @@ func (c *Client) VolumeRemove(ctx context.Context, name string) error {
 	return err
 }
 
+// VolumeMountpoint returns the host directory of a local volume.
+func (c *Client) VolumeMountpoint(ctx context.Context, name string) (string, error) {
+	var out struct{ Mountpoint, Driver string }
+	if err := c.do(ctx, "GET", "/volumes/"+url.PathEscape(name), nil, nil, &out); err != nil {
+		return "", err
+	}
+	if out.Driver != "local" || out.Mountpoint == "" {
+		return "", fmt.Errorf("volume %s does not use the local driver", name)
+	}
+	return out.Mountpoint, nil
+}
+
+// VolumeNames lists volume names starting with prefix.
+func (c *Client) VolumeNames(ctx context.Context, prefix string) ([]string, error) {
+	var out struct{ Volumes []struct{ Name string } }
+	q := url.Values{}
+	if prefix != "" {
+		b, _ := json.Marshal(map[string][]string{"name": {prefix}})
+		q.Set("filters", string(b))
+	}
+	if err := c.do(ctx, "GET", "/volumes", q, nil, &out); err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, v := range out.Volumes {
+		if strings.HasPrefix(v.Name, prefix) {
+			names = append(names, v.Name)
+		}
+	}
+	return names, nil
+}
+
 func (c *Client) VolumeCount(ctx context.Context) (int, error) {
 	var out struct{ Volumes []json.RawMessage }
 	err := c.do(ctx, "GET", "/volumes", nil, nil, &out)

@@ -29,3 +29,24 @@ func All() ([]string, error) {
 	}
 	return out, nil
 }
+
+//go:embed usage/*.sql
+var usageFiles embed.FS
+
+// Usage returns the migrations of the usage monitoring database in order.
+func Usage() ([]string, error) {
+	names, err := fs.Glob(usageFiles, "usage/*.sql")
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(names)
+	out := make([]string, len(names))
+	for i, n := range names {
+		b, err := usageFiles.ReadFile(n)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = string(b)
+	}
+	return out, nil
+}
