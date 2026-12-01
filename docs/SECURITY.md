@@ -132,6 +132,22 @@ with your own Git configuration, signing key, pinentry and credentials.
   or `user@host:path` without embedded credentials; the workspace's own remotes are
   ignored. A remote that has moved on is reported, not overwritten.
 
+## Usage monitoring
+
+- Agent session records are untrusted input. Parsers extract only counters and identifiers, bound line sizes and
+  per-read volume, survive malformed records, and never act on their content. Records from workers are validated
+  again by the controller.
+- The worker reads agent volumes from the worker side through `os.Root` (no symlink escapes) and only below the
+  agents' usage directories. Codex files inside a container are read with `find`/`head`/`tail` in that container,
+  and the output is parsed as untrusted. No mount, capability or privilege is added to any container, and the usage
+  database is never exposed to containers.
+- Host monitoring is off by default. Turning it on is confirmed natively. It reads only the agents' documented
+  usage directories and directories the user picked in a native dialog; the frontend can remove such directories
+  but cannot add any. It never reads credentials and never modifies agent files.
+- No prompts, responses, tool output, code or credentials are stored. Usage data never leaves the computer.
+  Deleting, restoring and recalculating usage need native confirmation. CSV exports neutralize spreadsheet
+  formulas.
+
 ## Out of scope
 
 Kernel/container-runtime escapes, strong multi-tenant isolation on a shared daemon,

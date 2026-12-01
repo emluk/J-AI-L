@@ -3,7 +3,7 @@ import { api, describeError, events } from "../api/backend";
 import { build, emptyTranscript, reduce, type Transcript } from "../features/conversation/transcript";
 import type * as T from "../api/types";
 
-export type RightTab = "files" | "git" | "previews" | "artifacts" | "containers" | "monitor";
+export type RightTab = "files" | "git" | "previews" | "artifacts" | "containers" | "monitor" | "usage";
 export type BottomTab = { id: string; kind: "terminal" | "logs" | "agentlog" | "diagnostics" | "progress"; title: string; termId?: string; containerId?: string };
 
 export interface Toast { id: number; kind: "error" | "info" | "success"; title: string; detail?: string }
@@ -33,6 +33,11 @@ interface State {
   pendingDrop?: { token: string; names: string[] };
   openFile?: { path: string; diff?: { staged: boolean } };
   theme: string; // active theme id, see features/settings/theme.ts
+  /** "usage" shows the Usage & Costs dashboard instead of the workspace. */
+  view: "main" | "usage";
+  /** Bumped when stored usage changed (the backend throttles these events). */
+  usageVersion: number;
+  usageSettings?: T.UsageSettings;
 
   init(): Promise<void>;
   refreshEnvs(): Promise<void>;
@@ -56,6 +61,7 @@ export const useStore = create<State>((set, get) => ({
   envs: [], workspaces: [], templates: {}, sessions: {}, transcripts: {},
   rightTab: "files", showRight: true, showBottom: false, showSidebar: true,
   bottomTabs: [], toasts: [], progress: [], fileVersion: 0, containerVersion: 0, previewVersion: 0, remote: {}, criticalChecks: {}, theme: "dark",
+  view: "main", usageVersion: 0,
 
   set: (p) => set(p),
 
@@ -106,6 +112,14 @@ export const useStore = create<State>((set, get) => ({
     events.on("progress", (p: { channel: string; line: string }) => {
       set((s) => ({ progress: [...s.progress.slice(-2000), `[${p.channel}] ${p.line.trimEnd()}`] }));
     });
+    events.on("usage:changed", () => set((s) => ({ usageVersion: s.usageVersion + 1 })));
+    events.on("usage:status", () => { api.GetUsageSettings().then((u) => set({ usageSettings: u })).catch(() => {}); });
+    events.on("usage:budget", (a: { name: string; threshold: number; percent: number; metric: string }) => {
+      const what = a.metric === "tokens" ? "token" : a.metric === "api_cost" ? "estimated API cost" : "API-equivalent";
+      get().toast(a.threshold >= 100 ? "error" : "info", `Budget “${a.name}” reached ${a.threshold}%`,
+        `Currently at ${a.percent.toFixed(0)}% of the ${what} budget. Agents keep running; this is a local notification only.`);
+    });
+    api.GetUsageSettings().then((u) => set({ usageSettings: u })).catch(() => {});
     events.on("file:drop", (d: { token: string; names: string[] }) => set({ pendingDrop: d }));
     events.on("env:validation", (v: { environmentId: string; critical: string[] | null }) => {
       set((s) => ({ criticalChecks: { ...s.criticalChecks, [v.environmentId]: v.critical ?? [] } }));

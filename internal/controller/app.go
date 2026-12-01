@@ -21,6 +21,7 @@ import (
 	"agentws/internal/storage"
 	"agentws/internal/transport"
 	"agentws/internal/transport/ssh"
+	"agentws/internal/usage"
 	"agentws/pkg/protocol"
 )
 
@@ -46,6 +47,7 @@ type App struct {
 	logs    *logs.Logs
 	secrets secrets.Store
 	log     *slog.Logger
+	usage   *usage.Service // nil when the usage database is unavailable
 
 	mu          sync.Mutex
 	envs        map[string]*envConn
@@ -99,6 +101,7 @@ func (a *App) startup(ctx context.Context) error {
 	if err := a.ensureDefaults(); err != nil {
 		return err
 	}
+	a.startUsage()
 	if days := a.settings().RetentionDays; days > 0 {
 		n, err := a.db.Purge(a.ctx, time.Duration(days)*24*time.Hour)
 		a.log.Info("retention purge", "removed", n, "err", err)
@@ -125,6 +128,9 @@ func (a *App) shutdown() {
 		f.ln.Close()
 	}
 	a.mu.Unlock()
+	if a.usage != nil {
+		a.usage.Close() // flushes pending live usage
+	}
 	if a.db != nil {
 		a.db.Close()
 	}

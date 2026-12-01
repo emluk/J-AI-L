@@ -214,6 +214,7 @@ func (a *App) RebuildWorkspace(id string) (*protocol.WorkspaceStatus, error) {
 	if !a.ui.Confirm("Rebuild environment", fmt.Sprintf("Rebuild the agent container of %q?\n\nRunning agent sessions are stopped. Project files, authentication and development services are kept.", w.Name)) {
 		return nil, errCancelled
 	}
+	a.syncUsageBefore(w.EnvironmentID, "rebuilding workspace "+id)
 	var st protocol.WorkspaceStatus
 	err = a.workspaceCall(id, 65*time.Minute, protocol.MWorkspaceRebuild, protocol.WorkspaceRef{WorkspaceID: id}, &st)
 	return &st, err
@@ -249,6 +250,9 @@ func (a *App) DeleteWorkspace(id string, deleteFiles, deleteVolumes bool) error 
 	if !a.ui.Confirm("Delete workspace", msg) {
 		return errCancelled
 	}
+	// Usage history is kept (it lives in the usage database); collect what
+	// the container and volumes still hold before they are removed.
+	a.syncUsageBefore(w.EnvironmentID, "deleting workspace "+id)
 	err = a.call(w.EnvironmentID, protocol.MWorkspaceDelete, protocol.WorkspaceDeleteParams{WorkspaceID: id, DeleteFiles: deleteFiles, DeleteVolumes: deleteVolumes}, nil)
 	if err != nil && !strings.Contains(err.Error(), "not registered") {
 		return err

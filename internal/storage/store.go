@@ -14,8 +14,6 @@ import (
 
 type Store struct{ db *sql.DB }
 
-// migrations are applied in order; never edit a released migration, append.
-
 // migrations are applied in order; never edit a released migration.
 var migrationFiles = mustMigrations()
 
@@ -50,23 +48,28 @@ func (s *Store) SchemaVersion() (int, error) {
 	return v, err
 }
 
-func (s *Store) migrate() error {
-	if _, err := s.db.Exec(`CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)`); err != nil {
+func (s *Store) migrate() error { return ApplyMigrations(s.db, migrationFiles) }
+
+// ApplyMigrations brings a database to the newest of the given migrations,
+// one transaction per migration. It refuses databases written by a newer
+// application.
+func ApplyMigrations(db *sql.DB, files []string) error {
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)`); err != nil {
 		return err
 	}
-	cur, err := s.SchemaVersion()
-	if err != nil {
+	var cur int
+	if err := db.QueryRow(`SELECT COALESCE(MAX(version),0) FROM schema_migrations`).Scan(&cur); err != nil {
 		return err
 	}
-	if cur > len(migrationFiles) {
-		return fmt.Errorf("database schema version %d is newer than this application (%d); refusing to downgrade", cur, len(migrationFiles))
+	if cur > len(files) {
+		return fmt.Errorf("database schema version %d is newer than this application (%d); refusing to downgrade", cur, len(files))
 	}
-	for v := cur + 1; v <= len(migrationFiles); v++ {
-		tx, err := s.db.Begin()
+	for v := cur + 1; v <= len(files); v++ {
+		tx, err := db.Begin()
 		if err != nil {
 			return err
 		}
-		if _, err := tx.Exec(migrationFiles[v-1]); err != nil {
+		if _, err := tx.Exec(files[v-1]); err != nil {
 			tx.Rollback()
 			return fmt.Errorf("migration %d: %w", v, err)
 		}

@@ -34,6 +34,7 @@ func (a *App) handleEvent(envID string, ev *protocol.Event) {
 		a.log.Error("storing event failed", "err", err)
 	}
 	a.applyEvent(ev)
+	a.usageEvent(envID, ev)
 	if ev.Type == protocol.ContainerStarted || ev.Type == protocol.ContainerStopped || ev.Type == protocol.ContainerFailed {
 		a.logs.Get(logs.Containers).Info(string(ev.Type), "workspace", ev.WorkspaceID, "payload", string(ev.Payload))
 	}

@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"agentws/internal/agents"
+	"agentws/internal/usage/agentlog"
 	"agentws/pkg/pathsafe"
 	"agentws/pkg/protocol"
 )
@@ -160,6 +161,7 @@ type Session struct {
 	busy       bool
 	closing    bool
 	announced  bool
+	version    string // Claude Code version from the init message
 
 	initID          string
 	pending         map[string]chan controlResult // control requests awaiting a response
@@ -369,10 +371,10 @@ func (s *Session) run() {
 }
 
 type message struct {
-	ID      string            `json:"id"`
-	Model   string            `json:"model"`
-	Content []json.RawMessage `json:"content"`
-	Usage   *apiUsage         `json:"usage"`
+	ID      string                `json:"id"`
+	Model   string                `json:"model"`
+	Content []json.RawMessage     `json:"content"`
+	Usage   *agentlog.ClaudeUsage `json:"usage"`
 }
 
 type apiUsage struct {
@@ -395,6 +397,7 @@ type line struct {
 	IsReplay        bool            `json:"isReplay"`
 	Message         json.RawMessage `json:"message"`
 	Event           json.RawMessage `json:"event"`
+	Version         string          `json:"claude_code_version"`
 	RequestID       string          `json:"request_id"`
 	Request         json.RawMessage `json:"request"`
 	Response        json.RawMessage `json:"response"`
@@ -440,6 +443,9 @@ func (s *Session) HandleLine(raw []byte) {
 			s.announced = true
 			if protocol.ValidID(l.SessionID) {
 				s.providerID = l.SessionID
+			}
+			if len(l.Version) <= 40 {
+				s.version = l.Version
 			}
 			s.mu.Unlock()
 			if first {
@@ -553,13 +559,35 @@ func (s *Session) handleAssistant(l line) {
 			}
 		}
 	}
-	if m.Usage != nil && l.ParentToolUseID == "" {
-		s.emit(protocol.UsageUpdated, protocol.Usage{
-			InputTokens: m.Usage.InputTokens, OutputTokens: m.Usage.OutputTokens,
-			CacheReadTokens: m.Usage.CacheReadTokens, CacheCreationTokens: m.Usage.CacheCreationTokens,
-			ContextTokens: m.Usage.InputTokens + m.Usage.CacheReadTokens + m.Usage.CacheCreationTokens,
-		})
+	if m.Usage != nil && m.Model != "<synthetic>" {
+		s.emitUsage(m, l.ParentToolUseID)
 	}
+}
+
+// emitUsage reports the usage of one API message. Claude Code repeats the
+// message (and its usage) once per content block; the message id lets the
+// controller count it once. Subagent messages are reported too, marked with
+// the tool call that started the subagent, so they never change the
+// conversation's context meter.
+func (s *Session) emitUsage(m message, parentToolUseID string) {
+	r := agentlog.ClaudeRecord(m.ID, "", m.Model, m.Usage)
+	s.mu.Lock()
+	psid, ver := s.providerID, s.version
+	s.mu.Unlock()
+	u := protocol.Usage{MessageID: m.ID, Model: r.Model, ProviderSessionID: psid, ParentToolUseID: parentToolUseID,
+		CacheWrite5m: r.CacheWrite5m, CacheWrite1h: r.CacheWrite1h, Dimensions: r.Dimensions, AgentVersion: ver}
+	val := func(p *int64) int64 {
+		if p == nil {
+			return 0
+		}
+		return *p
+	}
+	u.InputTokens, u.OutputTokens = val(r.InputTokens), val(r.OutputTokens)
+	u.CacheReadTokens, u.CacheCreationTokens = val(r.CacheReadTokens), val(r.CacheWriteTokens)
+	if parentToolUseID == "" {
+		u.ContextTokens = u.InputTokens + u.CacheReadTokens + u.CacheCreationTokens
+	}
+	s.emit(protocol.UsageUpdated, u)
 }
 
 const maxToolOutput = 64 << 10

@@ -138,6 +138,39 @@ export interface Backend {
   UpdateSettings(s: T.Settings): Promise<void>;
   GetLogs(category: string, lines: number): Promise<string[]>;
   ExportDiagnostics(): Promise<string>;
+  // usage & costs
+  GetUsageSettings(): Promise<T.UsageSettings>;
+  UpdateUsageSettings(s: T.UsageSettings): Promise<void>;
+  AddUsageDirectory(): Promise<T.UsageSettings>;
+  UsageOverview(f: T.UsageFilter): Promise<T.UsageTotals>;
+  UsageGroups(f: T.UsageFilter, by: string, p: T.UsagePage): Promise<{ groups: T.UsageGroup[]; total: number }>;
+  UsageRecords(f: T.UsageFilter, p: T.UsagePage): Promise<{ records: T.UsageRecord[]; total: number }>;
+  UsageFacets(): Promise<Record<string, T.UsageFacet[]>>;
+  UsageDiagnostics(): Promise<T.UsageDiagnostics>;
+  SessionUsage(sessionId: string): Promise<T.ConversationUsage>;
+  WorkspaceUsage(wsId: string): Promise<T.WorkspaceUsageReport>;
+  ListModelPricing(): Promise<T.PricingInfo>;
+  SaveModelPricing(e: T.PriceEntry): Promise<T.PricingInfo>;
+  DeleteModelPricing(provider: string, model: string, effectiveFrom: string): Promise<T.PricingInfo>;
+  ResetModelPricing(): Promise<T.PricingInfo>;
+  ImportModelPricing(): Promise<T.PricingInfo | null>;
+  ExportModelPricing(): Promise<string>;
+  RecalculateUsageCosts(): Promise<number>;
+  ListSubscriptions(): Promise<T.Subscription[]>;
+  SaveSubscription(s: T.Subscription): Promise<T.Subscription>;
+  DeleteSubscription(id: string): Promise<void>;
+  CompareSubscription(id: string, previous: boolean, environments: string[]): Promise<T.SubscriptionComparison>;
+  ListBudgets(): Promise<T.BudgetStatus[]>;
+  SaveBudget(b: T.Budget): Promise<T.Budget>;
+  DeleteBudget(id: string): Promise<void>;
+  StartUsageImport(r: { host: boolean; containers: boolean; directory: boolean }): Promise<string>;
+  CancelUsageImport(id: string): Promise<void>;
+  ListUsageImports(): Promise<T.ImportProgress[]>;
+  ExportUsage(f: T.UsageFilter, format: "csv" | "json", groupBy: string): Promise<number>;
+  DeleteUsage(d: T.UsageDeleteScope): Promise<number>;
+  BackupUsage(): Promise<string>;
+  RestoreUsage(): Promise<void>;
+  UsageAgents(): Promise<string[]>;
 }
 
 type Listener = (...data: any[]) => void;

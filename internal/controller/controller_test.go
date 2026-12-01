@@ -1,8 +1,10 @@
 package controller
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -15,6 +17,7 @@ import (
 
 	"agentws/internal/secrets"
 	"agentws/internal/storage"
+	"agentws/internal/usage/store"
 	"agentws/internal/worker"
 	"agentws/internal/workspace"
 	"agentws/pkg/protocol"
@@ -231,7 +234,12 @@ func TestBoundSurface(t *testing.T) {
 		PrepareSigning SignCommits GetPushTarget SetPushTarget PushBranch SetGitIdentity
 		WriteTextFile ListPreviews ListNetworkInterfaces CheckPreviewPort DiagnosePreview ExposePreview OpenPreview
 		StartRemoteControl StopRemoteControl RemoteControlStatus RemoteControlLink ListTerminals AttachTerminal
-		AddMacVMEnvironment SetupInfo SetupPlan SetupApply SetupBuildAUR`) {
+		AddMacVMEnvironment SetupInfo SetupPlan SetupApply SetupBuildAUR
+		GetUsageSettings UpdateUsageSettings AddUsageDirectory UsageOverview UsageGroups UsageRecords UsageFacets UsageDiagnostics
+		SessionUsage WorkspaceUsage ListModelPricing SaveModelPricing DeleteModelPricing ResetModelPricing ImportModelPricing
+		ExportModelPricing RecalculateUsageCosts ListSubscriptions SaveSubscription DeleteSubscription CompareSubscription
+		ListBudgets SaveBudget DeleteBudget StartUsageImport CancelUsageImport ListUsageImports ExportUsage DeleteUsage
+		BackupUsage RestoreUsage UsageAgents`) {
 		allowed[m] = true
 	}
 	typ := reflect.TypeOf(&App{})
@@ -322,4 +330,91 @@ func TestUploadFolder(t *testing.T) {
 	if _, err := app.UploadFolder(ws.ID, "../outside"); err == nil {
 		t.Error("destination outside the project accepted")
 	}
+}
+
+func TestUsageSurvivesWorkspaceDeletion(t *testing.T) {
+	app, ui, _ := setup(t)
+	ws, err := app.CreateWorkspace(WorkspaceRequest{Name: "Usage", EnvironmentID: "env-local", Template: "base", Network: protocol.NetworkPolicy{Internet: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, _ := app.CreateSession(ws.ID, SessionRequest{Title: "Chat A"})
+	send := func(seq uint64, msg string, out int) {
+		app.handleEvent("env-local", &protocol.Event{V: 1, ID: fmt.Sprintf("u%d", seq), WorkspaceID: ws.ID, SessionID: s.ID, Seq: seq, TS: time.Now(),
+			Type: protocol.UsageUpdated, Payload: json.RawMessage(fmt.Sprintf(`{"inputTokens":1000,"outputTokens":%d,"messageId":%q,"model":"claude-opus-5-5","providerSessionId":"p-1"}`, out, msg))})
+	}
+	send(500, "msg_1", 5)
+	send(501, "msg_1", 50) // same message, later content block
+	send(502, "msg_2", 10)
+	app.usage.Flush()
+	u, err := app.SessionUsage(s.ID)
+	if err != nil || u.Records != 2 || u.TotalTokens != 2060 || u.Model != "claude-opus-5-5" || u.AuthType != "subscription" {
+		t.Fatalf("%v %+v", err, u)
+	}
+	g, err := app.UsageGroups(store.Filter{}, "conversation", store.Page{})
+	if err != nil || len(g.Groups) != 1 || !strings.HasPrefix(g.Groups[0].Label, "Chat A") {
+		t.Fatalf("%v %+v", err, g)
+	}
+	ui.confirm = true
+	if err := app.DeleteWorkspace(ws.ID, false, false); err != nil {
+		t.Fatal(err)
+	}
+	wu, err := app.WorkspaceUsage(ws.ID)
+	if err != nil || wu.Lifetime.Records != 2 {
+		t.Fatalf("usage lost with the workspace: %v %+v", err, wu)
+	}
+	g, _ = app.UsageGroups(store.Filter{}, "conversation", store.Page{})
+	if !strings.HasPrefix(g.Groups[0].Label, "Deleted conversation") || !strings.Contains(g.Groups[0].Label, "Usage") {
+		t.Fatalf("%+v", g.Groups[0])
+	}
+	// Destructive usage operations need native confirmation; extra host
+	// directories cannot be injected by the frontend.
+	ui.confirm = false
+	if _, err := app.DeleteUsage(store.DeleteScope{All: true}); err != errCancelled {
+		t.Fatal("delete without confirmation")
+	}
+	set, _ := app.GetUsageSettings()
+	set.ExtraDirs = []string{"/etc"}
+	if err := app.UpdateUsageSettings(set); err == nil {
+		t.Fatal("directory added without the picker")
+	}
+	set.ExtraDirs = nil
+	set.HostMonitoring = true
+	if err := app.UpdateUsageSettings(set); err != errCancelled {
+		t.Fatal("host monitoring enabled without confirmation")
+	}
+}
+
+// An empty usage database must not send null lists to the UI: the settings
+// panel crashed on extraDirs: null.
+func TestUsageResultsHaveNoNullLists(t *testing.T) {
+	app, _, _ := setup(t)
+	check := func(name string, v any, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		b, _ := json.Marshal(v)
+		if bytes.Contains(b, []byte("null")) {
+			t.Errorf("%s returned null: %s", name, b)
+		}
+	}
+	s, err := app.GetUsageSettings()
+	check("GetUsageSettings", s, err)
+	g, err := app.UsageGroups(store.Filter{}, "conversation", store.Page{})
+	check("UsageGroups", g, err)
+	r, err := app.UsageRecords(store.Filter{}, store.Page{})
+	check("UsageRecords", r, err)
+	o, err := app.UsageOverview(store.Filter{})
+	check("UsageOverview", o, err)
+	fa, err := app.UsageFacets()
+	check("UsageFacets", fa, err)
+	d, err := app.UsageDiagnostics()
+	check("UsageDiagnostics", d, err)
+	su, err := app.ListSubscriptions()
+	check("ListSubscriptions", su, err)
+	bu, err := app.ListBudgets()
+	check("ListBudgets", bu, err)
+	im, err := app.ListUsageImports()
+	check("ListUsageImports", im, err)
 }

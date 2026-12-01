@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { FileText, GitBranch, Globe, Layers, Box, Activity, PanelLeft, PanelRight, PanelBottom, ShieldCheck, X } from "lucide-react";
+import { FileText, GitBranch, Globe, Layers, Box, Activity, BarChart3, PanelLeft, PanelRight, PanelBottom, ShieldCheck, X } from "lucide-react";
 import { api, isDemo } from "./api/backend";
 import { activeWorkspace, envOf, useStore, type RightTab } from "./stores/app";
 import { Sidebar } from "./features/sidebar/Sidebar";
@@ -17,6 +17,8 @@ import { WorkspaceDialog } from "./features/settings/WorkspaceDialog";
 import { applyTheme } from "./features/settings/theme";
 import { SetupWizard } from "./features/setup/SetupWizard";
 import { PreviewsPanel } from "./features/previews/PreviewsPanel";
+import { UsageDashboard } from "./features/usage/UsageDashboard";
+import { UsagePanel } from "./features/usage/UsagePanel";
 import { AlertIcon, Button, StatusDot } from "./components/ui";
 import { cn } from "./lib/utils";
 
@@ -27,15 +29,16 @@ const rightTabs: { id: RightTab; title: string; icon: typeof FileText }[] = [
   { id: "artifacts", title: "Artifacts", icon: Layers },
   { id: "containers", title: "Containers", icon: Box },
   { id: "monitor", title: "Monitor", icon: Activity },
+  { id: "usage", title: "Usage", icon: BarChart3 },
 ];
 
 function RightPanel() {
   const st = useStore();
   return (
-    <div className="flex h-full min-h-0 flex-col border-l bg-background">
-      <div className="flex h-11 shrink-0 items-end gap-0.5 border-b px-1.5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden border-l bg-background">
+      <div className="flex h-11 shrink-0 items-end gap-0.5 overflow-x-auto overflow-y-hidden border-b px-1.5 [scrollbar-width:none]">
         {rightTabs.map(({ id, title, icon: Icon }) => (
-          <button key={id} onClick={() => st.set({ rightTab: id })} className={cn("relative flex h-9 items-center gap-1.5 px-2.5 text-xs font-medium", st.rightTab === id ? "text-foreground after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:rounded after:bg-primary" : "text-muted-foreground hover:text-foreground")}>
+          <button key={id} onClick={() => st.set({ rightTab: id })} className={cn("relative flex h-9 shrink-0 items-center gap-1.5 px-2.5 text-xs font-medium", st.rightTab === id ? "text-foreground after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:rounded after:bg-primary" : "text-muted-foreground hover:text-foreground")}>
             <Icon className="size-3.5" />{title}
           </button>
         ))}
@@ -47,6 +50,7 @@ function RightPanel() {
         {st.rightTab === "artifacts" && <ArtifactsPanel />}
         {st.rightTab === "containers" && <ContainersPanel />}
         {st.rightTab === "monitor" && <MonitorPanel />}
+        {st.rightTab === "usage" && <UsagePanel />}
       </div>
     </div>
   );
@@ -158,6 +162,7 @@ export default function App() {
       <DemoBanner />
       <SecurityBanner />
       <div className="min-h-0 flex-1">
+        {st.view === "usage" ? <UsageDashboard /> : (
         <Group orientation="horizontal" id="main-h">
           {st.showSidebar && (
             <>
@@ -183,6 +188,7 @@ export default function App() {
             </>
           )}
         </Group>
+        )}
       </div>
       <StatusBar />
       <Toasts />

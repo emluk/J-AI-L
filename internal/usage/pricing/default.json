@@ -1,0 +1,685 @@
+{
+ "version": "default-2026-11-30",
+ "currency": "USD",
+ "entries": [
+  {
+   "provider": "anthropic",
+   "model": "claude-fable-5-2",
+   "input": "8",
+   "output": "40",
+   "cacheRead": "0.20",
+   "cacheWrite5m": "10",
+   "cacheWrite1h": "16",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "variants": [
+    {
+     "match": {
+      "speed": "fast"
+     },
+     "input": "16",
+     "output": "80",
+     "cacheRead": "0.4",
+     "cacheWrite5m": "20",
+     "cacheWrite1h": "32"
+    }
+   ],
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-mythos-5-2",
+   "input": "8",
+   "output": "40",
+   "cacheRead": "0.20",
+   "cacheWrite5m": "10",
+   "cacheWrite1h": "16",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "variants": [
+    {
+     "match": {
+      "speed": "fast"
+     },
+     "input": "16",
+     "output": "80",
+     "cacheRead": "0.4",
+     "cacheWrite5m": "20",
+     "cacheWrite1h": "32"
+    }
+   ],
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-fable-5-1",
+   "input": "10",
+   "output": "50",
+   "cacheRead": "0.25",
+   "cacheWrite5m": "12.50",
+   "cacheWrite1h": "20",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-mythos-5-1",
+   "input": "10",
+   "output": "50",
+   "cacheRead": "0.25",
+   "cacheWrite5m": "12.50",
+   "cacheWrite1h": "20",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-fable-5",
+   "input": "10",
+   "output": "50",
+   "cacheRead": "1",
+   "cacheWrite5m": "12.50",
+   "cacheWrite1h": "20",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-mythos-5",
+   "input": "10",
+   "output": "50",
+   "cacheRead": "1",
+   "cacheWrite5m": "12.50",
+   "cacheWrite1h": "20",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5",
+   "input": "4",
+   "output": "20",
+   "cacheRead": "0.20",
+   "cacheWrite5m": "5",
+   "cacheWrite1h": "8",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "variants": [
+    {
+     "match": {
+      "speed": "fast"
+     },
+     "input": "8",
+     "output": "40",
+     "cacheRead": "0.4",
+     "cacheWrite5m": "10",
+     "cacheWrite1h": "16"
+    }
+   ],
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-5",
+   "input": "5",
+   "output": "25",
+   "cacheRead": "0.50",
+   "cacheWrite5m": "6.25",
+   "cacheWrite1h": "10",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "variants": [
+    {
+     "match": {
+      "speed": "fast"
+     },
+     "input": "10",
+     "output": "50",
+     "cacheRead": "1",
+     "cacheWrite5m": "12.5",
+     "cacheWrite1h": "20"
+    }
+   ],
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4-8",
+   "input": "5",
+   "output": "25",
+   "cacheRead": "0.50",
+   "cacheWrite5m": "6.25",
+   "cacheWrite1h": "10",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "variants": [
+    {
+     "match": {
+      "speed": "fast"
+     },
+     "input": "10",
+     "output": "50",
+     "cacheRead": "1",
+     "cacheWrite5m": "12.5",
+     "cacheWrite1h": "20"
+    }
+   ],
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4-7",
+   "input": "5",
+   "output": "25",
+   "cacheRead": "0.50",
+   "cacheWrite5m": "6.25",
+   "cacheWrite1h": "10",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4-6",
+   "input": "5",
+   "output": "25",
+   "cacheRead": "0.50",
+   "cacheWrite5m": "6.25",
+   "cacheWrite1h": "10",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4-5",
+   "input": "5",
+   "output": "25",
+   "cacheRead": "0.50",
+   "cacheWrite5m": "6.25",
+   "cacheWrite1h": "10",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)"
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4-1",
+   "input": "15",
+   "output": "75",
+   "cacheRead": "1.50",
+   "cacheWrite5m": "18.75",
+   "cacheWrite1h": "30",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "note": "Retired on the Claude API."
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-opus-4",
+   "input": "15",
+   "output": "75",
+   "cacheRead": "1.50",
+   "cacheWrite5m": "18.75",
+   "cacheWrite1h": "30",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "aliases": [
+    "claude-opus-4-0"
+   ],
+   "note": "Retired on the Claude API."
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5",
+   "input": "2",
+   "output": "10",
+   "cacheRead": "0.10",
+   "cacheWrite5m": "2.50",
+   "cacheWrite1h": "4",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5",
+   "input": "2",
+   "output": "10",
+   "cacheRead": "0.20",
+   "cacheWrite5m": "2.50",
+   "cacheWrite1h": "4",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-4-6",
+   "input": "3",
+   "output": "15",
+   "cacheRead": "0.30",
+   "cacheWrite5m": "3.75",
+   "cacheWrite1h": "6",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ]
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-4-5",
+   "input": "3",
+   "output": "15",
+   "cacheRead": "0.30",
+   "cacheWrite5m": "3.75",
+   "cacheWrite1h": "6",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "tiers": [
+    {
+     "abovePromptTokens": 200000,
+     "input": "6",
+     "output": "22.50",
+     "cacheRead": "0.60",
+     "cacheWrite5m": "7.50",
+     "cacheWrite1h": "12"
+    }
+   ],
+   "note": "Prompts over 200K tokens (1M context beta) use the historical long-context rates."
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-sonnet-4",
+   "input": "3",
+   "output": "15",
+   "cacheRead": "0.30",
+   "cacheWrite5m": "3.75",
+   "cacheWrite1h": "6",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "aliases": [
+    "claude-sonnet-4-0"
+   ],
+   "tiers": [
+    {
+     "abovePromptTokens": 200000,
+     "input": "6",
+     "output": "22.50",
+     "cacheRead": "0.60",
+     "cacheWrite5m": "7.50",
+     "cacheWrite1h": "12"
+    }
+   ],
+   "note": "Retired on the Claude API. Prompts over 200K tokens use the historical long-context rates."
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5",
+   "input": "0.10",
+   "output": "0.50",
+   "cacheRead": "0.01",
+   "cacheWrite5m": "0.125",
+   "cacheWrite1h": "0.20",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)",
+   "multipliers": [
+    {
+     "match": {
+      "inference_geo": "us"
+     },
+     "factor": "1.1"
+    }
+   ],
+   "tiers": [
+    {
+     "abovePromptTokens": 100000,
+     "input": "0.50",
+     "output": "2.50",
+     "cacheRead": "0.05",
+     "cacheWrite5m": "0.625",
+     "cacheWrite1h": "1"
+    }
+   ],
+   "note": "Prompts over 100,000 tokens (including cache reads and writes) use the higher rates."
+  },
+  {
+   "provider": "anthropic",
+   "model": "claude-haiku-4-5",
+   "input": "1",
+   "output": "5",
+   "cacheRead": "0.10",
+   "cacheWrite5m": "1.25",
+   "cacheWrite1h": "2",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing (retrieved 2026-11-30)"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.6-sol",
+   "input": "4.00",
+   "output": "20.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.40",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "8.00",
+     "output": "30.00",
+     "cacheRead": "0.80"
+    }
+   ],
+   "note": "Listed as promotional pricing until 2026-11-30; check for changes."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.6-terra",
+   "input": "2.00",
+   "output": "12.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.20",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "4.00",
+     "output": "18.00",
+     "cacheRead": "0.40"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.6-luna",
+   "input": "0.20",
+   "output": "1.20",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.02",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "0.40",
+     "output": "1.80",
+     "cacheRead": "0.04"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.5",
+   "input": "5.00",
+   "output": "30.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.50",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "10.00",
+     "output": "45.00",
+     "cacheRead": "1.00"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.5-pro",
+   "input": "30.00",
+   "output": "180.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "60.00",
+     "output": "270.00"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.4",
+   "input": "2.50",
+   "output": "15.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.25",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "5.00",
+     "output": "22.50",
+     "cacheRead": "0.50"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.4-pro",
+   "input": "30.00",
+   "output": "180.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "tiers": [
+    {
+     "abovePromptTokens": 272000,
+     "input": "60.00",
+     "output": "270.00"
+    }
+   ]
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.4-mini",
+   "input": "0.75",
+   "output": "4.50",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.075"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.4-nano",
+   "input": "0.20",
+   "output": "1.25",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.02"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.3-codex",
+   "input": "1.75",
+   "output": "14.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.175"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.2",
+   "input": "1.75",
+   "output": "14.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.175"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.2-codex",
+   "input": "1.75",
+   "output": "14.00",
+   "source": "assumption",
+   "cacheRead": "0.175",
+   "note": "Not listed on the OpenAI pricing page; assumed equal to gpt-5.2."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.2-pro",
+   "input": "21.00",
+   "output": "168.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.1",
+   "input": "1.25",
+   "output": "10.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.125"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.1-codex",
+   "input": "1.25",
+   "output": "10.00",
+   "source": "assumption",
+   "cacheRead": "0.125",
+   "note": "Not listed on the OpenAI pricing page; assumed equal to gpt-5.1."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.1-codex-max",
+   "input": "1.25",
+   "output": "10.00",
+   "source": "assumption",
+   "cacheRead": "0.125",
+   "note": "Not listed on the OpenAI pricing page; assumed equal to gpt-5.1."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5.1-codex-mini",
+   "input": "0.25",
+   "output": "2.00",
+   "source": "assumption",
+   "cacheRead": "0.025",
+   "note": "Not listed on the OpenAI pricing page; assumed equal to gpt-5-mini."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5",
+   "input": "1.25",
+   "output": "10.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.125"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5-codex",
+   "input": "1.25",
+   "output": "10.00",
+   "source": "assumption",
+   "cacheRead": "0.125",
+   "note": "Not listed on the OpenAI pricing page; assumed equal to gpt-5."
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5-mini",
+   "input": "0.25",
+   "output": "2.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.025"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5-nano",
+   "input": "0.05",
+   "output": "0.40",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.005"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-5-pro",
+   "input": "15.00",
+   "output": "120.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)"
+  },
+  {
+   "provider": "openai",
+   "model": "o3",
+   "input": "2.00",
+   "output": "8.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.50"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-4.1",
+   "input": "2.00",
+   "output": "8.00",
+   "source": "https://developers.openai.com/api/docs/pricing (retrieved 2026-11-30, standard tier)",
+   "cacheRead": "0.50"
+  }
+ ]
+}
